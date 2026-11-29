@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Шаблоны</title>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #ffffff);
+    --fg: var(--tg-theme-text-color, #1f2933);
+    --hint: var(--tg-theme-hint-color, #7b8794);
+    --link: var(--tg-theme-link-color, #1c7ed6);
+    --btn: var(--tg-theme-button-color, #3b82f6);
+    --btn-fg: var(--tg-theme-button-text-color, #ffffff);
+    --sec: var(--tg-theme-secondary-bg-color, #eef1f4);
+    --line: rgba(128, 128, 128, 0.35);
+    --def: #a4ffa9;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: var(--tg-theme-bg-color, #17212b);
+      --fg: var(--tg-theme-text-color, #e6edf3);
+      --hint: var(--tg-theme-hint-color, #8b98a5);
+      --link: var(--tg-theme-link-color, #6ab3f3);
+      --sec: var(--tg-theme-secondary-bg-color, #232e3c);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  button { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+
+  #app {
+    height: 100vh; height: 100dvh; max-width: 1100px; margin: 0 auto; padding: 8px 10px;
+    display: flex; flex-direction: column; gap: 6px; min-width: 0;
+  }
+
+  /* --- технические кнопки --- */
+  .tools { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .ico {
+    width: 32px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 7px; background: var(--sec); cursor: pointer; font-size: 15px; line-height: 1;
+    outline: 2px solid transparent; flex: none;
+  }
+  .ico:hover { filter: brightness(0.93); }
+  .ico.on { outline-color: var(--btn); }
+  .ico.on.danger { outline-color: #e03131; background: tomato; }
+  .store { margin-left: auto; font-size: 11px; color: var(--hint); white-space: nowrap; cursor: default; }
+  .modebar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--hint); }
+  .modebar .done { color: var(--link); cursor: pointer; font-weight: 600; background: none; border: 0; padding: 0; }
+  .sw-row { display: flex; gap: 5px; flex-wrap: wrap; }
+  .sw {
+    width: 26px; height: 26px; padding: 0; border-radius: 7px; cursor: pointer; font-size: 12px; color: #52606d;
+    border: 1px solid rgba(0, 0, 0, 0.22); display: flex; align-items: center; justify-content: center;
+  }
+  .sw:hover { transform: scale(1.1); }
+  .sw.on { outline: 2px solid var(--btn); outline-offset: 1px; }
+
+  /* --- поиск --- */
+  .search { position: relative; flex: none; }
+  .search input {
+    width: 100%; height: 38px; padding: 0 34px 0 12px; font-size: 15px; color: var(--fg);
+    border: 1px solid var(--line); border-radius: 9px; background: var(--sec); outline: none;
+  }
+  .search input:focus { border-color: var(--btn); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3); }
+  .qx {
+    position: absolute; right: 6px; top: 7px; width: 24px; height: 24px; padding: 0;
+    border: 0; border-radius: 6px; background: transparent; cursor: pointer; color: var(--hint);
+  }
+
+  /* --- быстрые кнопки: сетка, все одного размера --- */
+  .quick {
+    display: grid; grid-template-columns: repeat(var(--cols, 7), minmax(0, 1fr)); gap: 4px;
+    max-height: 38vh; overflow-x: hidden; overflow-y: auto; padding: 2px; flex: none; scrollbar-width: thin;
+  }
+  .qb {
+    position: relative; min-width: 0; height: 34px; padding: 0 4px; font-size: 12px; color: #000; background: var(--def);
+    border: 0.5px solid rgba(255, 255, 255, 0.2); border-radius: 7px; cursor: pointer; user-select: none;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    transition: filter 0.12s, transform 0.12s;
+  }
+  .qb span {
+    max-width: 100%; text-align: center; line-height: 1.15; word-break: break-word; overflow: hidden;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .qb:hover { filter: brightness(0.92); transform: translateY(-1px); }
+  .qb.copied { outline: 2px solid #2f9e44; }
+  .qb.sel { outline: 2.5px solid #7048e8; outline-offset: 1px; transform: scale(1.05); }
+  .qempty { grid-column: 1 / -1; font-size: 12px; color: var(--hint); padding: 4px 2px; }
+  #app[data-mode="remove"] .qb { outline: 1.5px dashed #e03131; }
+  #app[data-mode="edit"] .qb { outline: 1.5px dashed #1c7ed6; }
+  #app[data-mode="paint"] .qb { outline: 1.5px dashed #868e96; }
+  #app[data-mode="swap"] .qb { outline: 1.5px dashed #7048e8; }
+  #app[data-mode="swap"] .qb.sel { outline: 2.5px solid #7048e8; }
+
+  /* --- фильтры и список --- */
+  .chips { display: flex; gap: 4px; flex: none; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  .chip { flex: none; padding: 2px 10px; border: 0; border-radius: 999px; background: var(--sec); cursor: pointer; font-size: 12px; }
+  .chip.on { background: var(--btn); color: var(--btn-fg); }
+  .list { flex: 1; min-height: 80px; overflow-y: auto; padding: 2px; }
+  .item {
+    display: flex; gap: 8px; padding: 6px 6px 6px 10px; border-radius: 8px; cursor: pointer;
+    border-left: 5px solid var(--c, transparent);
+  }
+  .item:hover, .item.active { background: var(--sec); }
+  .item.copied { background: rgba(47, 158, 68, 0.22); }
+  .im { flex: 1; min-width: 0; }
+  .it { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag { margin-left: 6px; font-weight: 400; font-size: 11px; color: var(--hint); background: var(--sec); border-radius: 4px; padding: 0 5px; }
+  .ip {
+    color: var(--hint); font-size: 12px; overflow: hidden;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .ia { display: flex; gap: 2px; align-items: flex-start; flex: none; }
+  .act {
+    width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: transparent;
+    cursor: pointer; font-size: 12px; opacity: 0.4; display: flex; align-items: center; justify-content: center;
+  }
+  .act:hover { opacity: 1; background: var(--sec); }
+  .act.on { opacity: 1; }
+  mark { background: #ffe58a; color: #1f2933; border-radius: 2px; }
+  .none { padding: 18px 8px; text-align: center; color: var(--hint); }
+  .foot { flex: none; font-size: 11px; color: var(--hint); }
+
+  /* --- окна --- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50; background: rgba(15, 23, 42, 0.5);
+    display: flex; align-items: center; justify-content: center; padding: 12px;
+  }
+  .dlg {
+    width: min(560px, 100%); max-height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 10px;
+    padding: 14px 16px; background: var(--bg); color: var(--fg); border-radius: 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--line);
+  }
+  .dlg h3 { margin: 0; font-size: 15px; }
+  .field {
+    width: 100%; padding: 7px 10px; font: inherit; color: var(--fg); background: var(--sec);
+    border: 1px solid var(--line); border-radius: 7px; outline: none;
+  }
+  .field:focus { border-color: var(--btn); }
+  .field.bad { border-color: #e03131; }
+  textarea.field { min-height: 130px; resize: vertical; }
+  .check { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .drow { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+  .dhint { margin-right: auto; font-size: 11px; color: var(--hint); }
+  .dbtn { padding: 7px 14px; cursor: pointer; border-radius: 7px; border: 1px solid var(--line); background: var(--sec); }
+  .dbtn.primary { background: var(--btn); border-color: var(--btn); color: var(--btn-fg); }
+  .srow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .srow select { padding: 4px 6px; font: inherit; color: var(--fg); background: var(--sec); border: 1px solid var(--line); border-radius: 6px; }
+  .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .sbtn { text-align: left; padding: 8px 10px; cursor: pointer; background: var(--sec); border: 1px solid var(--line); border-radius: 7px; }
+  .sbtn:hover { filter: brightness(0.94); }
+  .note { font-size: 12px; color: var(--hint); }
+  .sep { height: 1px; background: var(--line); }
+  @media (max-width: 420px) { .sgrid { grid-template-columns: 1fr; } }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; display: flex; gap: 12px;
+    align-items: center; max-width: calc(100vw - 24px); padding: 8px 14px; border-radius: 9px;
+    background: #1f2933; color: #fff; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); font-size: 13px;
+  }
+  .toast .tact { color: #9ec5ff; cursor: pointer; font-weight: 600; background: none; border: 0; padding: 0; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="app" data-mode="none">
+  <div class="tools">
+    <button class="ico" id="bToggle" title="Показать / скрыть быстрые кнопки">▾</button>
+    <button class="ico" id="bAdd" title="Добавить шаблон">➕</button>
+    <button class="ico" id="bRemove" title="Режим удаления: кликайте по шаблонам (Esc — выход)">🧹</button>
+    <button class="ico" id="bEdit" title="Режим редактирования: кликните по шаблону (Esc — выход)">✏️</button>
+    <button class="ico" id="bSwap" title="Менять быстрые кнопки местами: клик по двум кнопкам">↔</button>
+    <button class="ico" id="bPaint" title="Покрасить: выберите цвет и кликайте по шаблонам">🎨</button>
+    <button class="ico" id="bSet" title="Настройки, импорт и экспорт">⚙️</button>
+    <span class="store" id="store"></span>
+  </div>
+  <div class="modebar" id="modebar" hidden></div>
+  <div class="search">
+    <input id="q" type="text" placeholder="Поиск шаблона…" autocomplete="off" spellcheck="false" autofocus>
+    <button class="qx" id="qx" title="Очистить (Esc)" hidden>✕</button>
+  </div>
+  <div class="quick" id="quick"></div>
+  <div class="chips" id="chips"></div>
+  <div class="list" id="list"></div>
+  <div class="foot" id="foot"></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script id="sdk">"use strict";!function(){var e={},t="";try{t=location.hash.toString()}catch(e){}var r=l(t),o=b("initParams");if(o)for(var n in o)void 0===r[n]&&(r[n]=o[n]);d("initParams",r);var i,a=!1;try{if(a=null!=window.parent&&window!=window.parent){window.addEventListener("message",function(e){if(e.source===window.parent){try{var t=JSON.parse(e.data)}catch(e){return}if(t&&t.eventType)if("set_custom_style"==t.eventType)"https://web.telegram.org"===e.origin&&(i.innerHTML=t.eventData);else if("reload_iframe"==t.eventType){try{window.parent.postMessage(JSON.stringify({eventType:"iframe_will_reload"}),"*")}catch(e){}location.reload()}else p(t.eventType,t.eventData)}}),i=document.createElement("style"),document.head.appendChild(i);try{window.parent.postMessage(JSON.stringify({eventType:"iframe_ready",eventData:{reload_supported:!0}}),"*")}catch(e){}}}catch(e){}function s(e){try{return e=e.replace(/\+/g,"%20"),decodeURIComponent(e)}catch(t){return e}}function l(e){var t={};if(!(e=e.replace(/^#/,"")).length)return t;if(e.indexOf("=")<0&&e.indexOf("?")<0)return t._path=s(e),t;var r=e.indexOf("?");if(r>=0){var o=e.substr(0,r);t._path=s(o),e=e.substr(r+1)}var n=c(e);for(var i in n)t[i]=n[i];return t}function c(e){var t={};if(!e.length)return t;var r,o,n,i,a=e.split("&");for(r=0;r<a.length;r++)n=s((o=a[r].split("="))[0]),i=null==o[1]?null:s(o[1]),t[n]=i;return t}function p(e,t){console.log("[Telegram.WebView] < receiveEvent",e,t),u(e,function(r){r(e,t)})}function u(t,r){var o=e[t];if(void 0!==o&&o.length)for(var n=0;n<o.length;n++)try{r(o[n])}catch(e){}}function d(e,t){try{return window.sessionStorage.setItem("__telegram__"+e,JSON.stringify(t)),!0}catch(e){}return!1}function b(e){try{return JSON.parse(window.sessionStorage.getItem("__telegram__"+e))}catch(e){}return null}window.Telegram||(window.Telegram={}),window.Telegram.WebView={initParams:r,isIframe:a,onEvent:function(t,r){void 0===e[t]&&(e[t]=[]),-1===e[t].indexOf(r)&&e[t].push(r)},offEvent:function(t,r){if(void 0!==e[t]){var o=e[t].indexOf(r);-1!==o&&e[t].splice(o,1)}},postEvent:function(e,t,r){if(t||(t=function(){}),void 0===r&&(r=""),console.log("[Telegram.WebView] > postEvent",e,r),void 0!==window.TelegramWebviewProxy)TelegramWebviewProxy.postEvent(e,JSON.stringify(r)),t();else if(window.external&&"notify"in window.external)window.external.notify(JSON.stringify({eventType:e,eventData:r})),t();else if(a)try{window.parent.postMessage(JSON.stringify({eventType:e,eventData:r}),"*"),t()}catch(e){t(e)}else t({notAvailable:!0})},receiveEvent:p,callEventCallbacks:u},window.Telegram.Utils={urlSafeDecode:s,urlParseQueryString:c,urlParseHashParams:l,urlAppendHashParams:function(e,t){var r=e.indexOf("#");if(r<0)return e+"#"+t;var o=e.substr(r+1);return o.indexOf("=")>=0||o.indexOf("?")>=0?e+"&"+t:o.length>0?e+"?"+t:e+t},sessionStorageSet:d,sessionStorageGet:b},window.TelegramGameProxy_receiveEvent=p,window.TelegramGameProxy={receiveEvent:p}}(),function(){var e=window.Telegram.Utils,t=window.Telegram.WebView,r=t.initParams,o=t.isIframe,n={},i="",a={},s={},l="light",c="6.0",p="unknown",u=!0,d=!1,b=!1,f="bg_color",g="bg_color",v=null;if(r.tgWebAppData&&r.tgWebAppData.length)for(var m in i=r.tgWebAppData,a=e.urlParseQueryString(i)){var _=a[m];try{("{"==_.substr(0,1)&&"}"==_.substr(-1)||"["==_.substr(0,1)&&"]"==_.substr(-1))&&(a[m]=JSON.parse(_))}catch(e){}}var h=e.sessionStorageGet("themeParams");if(r.tgWebAppThemeParams&&r.tgWebAppThemeParams.length){var w=r.tgWebAppThemeParams;try{var y=JSON.parse(w);y&&j(y)}catch(e){}}h&&j(h);var A=e.sessionStorageGet("defaultColors");if(r.tgWebAppDefaultColors&&r.tgWebAppDefaultColors.length){var E=r.tgWebAppDefaultColors;try{var W=JSON.parse(E);W&&L(W)}catch(e){}}A&&L(A),r.tgWebAppVersion&&(c=r.tgWebAppVersion),r.tgWebAppPlatform&&(p=r.tgWebAppPlatform);var k=e.sessionStorageGet("isFullscreen");r.tgWebAppFullscreen&&q(!0),k&&q("yes"==k);var T=e.sessionStorageGet("isOrientationLocked");T&&M("yes"==T);var P=window.innerHeight;function x(e){P!=window.innerHeight&&(P=window.innerHeight,O("viewportChanged",{isStateStable:!0}))}function S(e){return e.toString().replace(/^\s+|\s+$/g,"")}function O(e){var r=Array.prototype.slice.call(arguments);e=r.shift(),t.callEventCallbacks("webview:"+e,function(e){e.apply(n,r)})}function C(e,r){t.onEvent("webview:"+e,r)}function B(e,r){t.offEvent("webview:"+e,r)}function I(e,t){var r=document.documentElement;r&&r.style&&r.style.setProperty&&r.style.setProperty("--tg-"+e,t)}function q(t){d=!!t,e.sessionStorageSet("isFullscreen",d?"yes":"no")}function M(t){b=!!t,e.sessionStorageSet("isOrientationLocked",b?"yes":"no")}function j(t){var r;for(var o in"#1c1c1d"==t.bg_color&&t.bg_color==t.secondary_bg_color&&(t.secondary_bg_color="#2c2c2e"),t)(r=ce(t[o]))&&(s[o]=r,"bg_color"==o&&I("color-scheme",l=pe(r)?"dark":"light"),I(o="theme-"+o.split("_").join("-"),r));e.sessionStorageSet("themeParams",s)}function L(t){"dark"==l?(t.bg_dark_color&&(f=t.bg_dark_color),t.header_dark_color&&(g=null,v=t.header_dark_color)):(t.bg_color&&(f=t.bg_color),t.header_color&&(g=null,v=t.header_color)),e.sessionStorageSet("defaultColors",t)}var U={};function N(e){for(var t=100;--t;){for(var r="",o="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",n=0;n<e;n++)r+=o[Math.floor(62*Math.random())];if(!U[r])return U[r]={},r}throw Error("WebAppCallbackIdGenerateFailed")}var D=!1,R=!1,H=!0;function F(e){var t;void 0!==e&&(H=!!e.is_expanded,D=e.height,e.is_state_stable&&(R=e.height),O("viewportChanged",{isStateStable:!!e.is_state_stable})),t=!1!==R?R-ge+"px":ge?"calc(100vh - "+ge+"px)":"100vh",I("viewport-height",!1!==D?D-ge+"px":ge?"calc(100vh - "+ge+"px)":"100vh"),I("viewport-stable-height",t)}var V={top:0,bottom:0,left:0,right:0};var z={top:0,bottom:0,left:0,right:0};var G=!1;var J=!0;var Q=[];var $=!1;var K=!1;var X=!1;var Y=!1;var Z=null,ee=null;function te(){Z==g&&ee==v||(Z=g,(ee=v)?t.postEvent("web_app_set_header_color",!1,{color:v}):t.postEvent("web_app_set_header_color",!1,{color_key:g}))}function re(){return"secondary_bg_color"==f?s.secondary_bg_color:"bg_color"==f?s.bg_color:f}var oe=null;function ne(){var e=re();oe!=e&&(oe=e,t.postEvent("web_app_set_background_color",!1,{color:e}))}var ie="bottom_bar_bg_color";function ae(){return"bottom_bar_bg_color"==ie?s.bottom_bar_bg_color||s.secondary_bg_color||"#ffffff":"secondary_bg_color"==ie?s.secondary_bg_color:"bg_color"==ie?s.bg_color:ie}var se=null;function le(){var e=ae();se!=e&&(se=e,t.postEvent("web_app_set_bottom_bar_color",!1,{color:e})),r.tgWebAppDebug&&he()}function ce(e){var t;if(t=/^\s*#([0-9a-f]{6})\s*$/i.exec(e+=""))return"#"+t[1].toLowerCase();if(t=/^\s*#([0-9a-f])([0-9a-f])([0-9a-f])\s*$/i.exec(e))return("#"+t[1]+t[1]+t[2]+t[2]+t[3]+t[3]).toLowerCase();if(t=/^\s*rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*(\d+\.{0,1}\d*))?\)\s*$/.exec(e)){var r=parseInt(t[1]),o=parseInt(t[2]),n=parseInt(t[3]);return"#"+(r=(r<16?"0":"")+r.toString(16))+(o=(o<16?"0":"")+o.toString(16))+(n=(n<16?"0":"")+n.toString(16))}return!1}function pe(e){3==(e=e.replace(/[\s#]/g,"")).length&&(e=e[0]+e[0]+e[1]+e[1]+e[2]+e[2]);var t=parseInt(e.substr(0,2),16),r=parseInt(e.substr(2,2),16),o=parseInt(e.substr(4,2),16);return Math.sqrt(t*t*.299+r*r*.587+o*o*.114)<120}function ue(e){return function(e,t){"string"!=typeof e&&(e=""),"string"!=typeof t&&(t=""),e=e.replace(/^\s+|\s+$/g,"").split("."),t=t.replace(/^\s+|\s+$/g,"").split(".");var r,o,n,i=Math.max(e.length,t.length);for(r=0;r<i;r++)if((o=parseInt(e[r])||0)!=(n=parseInt(t[r])||0))return o>n?1:-1;return 0}(c,e)>=0}var de=function(){var e=!1,r={};Object.defineProperty(r,"isVisible",{set:function(e){s({is_visible:e})},get:function(){return e},enumerable:!0});var o=null;function n(){return{is_visible:e}}function i(){return!!ue("6.1")||(console.warn("[Telegram.WebApp] BackButton is not supported in version "+c),!1)}function a(){var e=n(),r=function(e){return void 0===e&&(e=n()),JSON.stringify(e)}(e);o!==r&&(o=r,t.postEvent("web_app_setup_back_button",!1,e))}function s(t){return i()?(void 0!==t.is_visible&&(e=!!t.is_visible),a(),r):r}return t.onEvent("back_button_pressed",function(){O("backButtonClicked")}),r.onClick=function(e){return i()&&C("backButtonClicked",e),r},r.offClick=function(e){return i()&&B("backButtonClicked",e),r},r.show=function(){return s({is_visible:!0})},r.hide=function(){return s({is_visible:!1})},r}(),be=null,fe={},ge=0;if(r.tgWebAppDebug){be=document.createElement("tg-bottom-bar");var ve={display:"flex",gap:"7px",font:"600 14px/18px sans-serif",width:"100%",background:ae(),position:"fixed",left:"0",right:"0",bottom:"0",margin:"0",padding:"7px",textAlign:"center",boxSizing:"border-box",zIndex:"10000"};for(var me in ve)be.style[me]=ve[me];document.addEventListener("DOMContentLoaded",function e(t){document.removeEventListener("DOMContentLoaded",e),document.body.appendChild(be)});var _e=document.createElement("style");_e.innerHTML='tg-bottom-button.shine { position: relative; overflow: hidden; } tg-bottom-button.shine:before { content:""; position: absolute; top: 0; width: 100%; height: 100%; background: linear-gradient(120deg, transparent, rgba(255, 255, 255, .2), transparent); animation: tg-bottom-button-shine 5s ease-in-out infinite; } @-webkit-keyframes tg-bottom-button-shine { 0% {left: -100%;} 12%,100% {left: 100%}} @keyframes tg-bottom-button-shine { 0% {left: -100%;} 12%,100% {left: 100%}}',be.appendChild(_e)}function he(){var e=fe.main._bottomButton,t=fe.secondary._bottomButton;e.isVisible||t.isVisible?(be.style.display="flex",ge=58,e.isVisible&&t.isVisible&&("top"==t.position?(be.style.flexDirection="column-reverse",ge+=51):"bottom"==t.position?(be.style.flexDirection="column",ge+=51):"left"==t.position?be.style.flexDirection="row-reverse":"right"==t.position&&(be.style.flexDirection="row"))):(be.style.display="none",ge=0),be.style.background=ae(),document.documentElement&&(document.documentElement.style.boxSizing="border-box",document.documentElement.style.paddingBottom=ge+"px"),F()}var we=function(e){var o="main"==e;if(o)var n="web_app_setup_main_button",i="main_button_pressed",a="mainButtonClicked",l="Continue",c=function(){return s.button_color||"#2481cc"},p=function(){return s.button_text_color||"#ffffff"};else n="web_app_setup_secondary_button",i="secondary_button_pressed",a="secondaryButtonClicked",l="Cancel",c=function(){return ae()},p=function(){return s.button_color||"#2481cc"};var u=!1,d=!0,b=!1,f=!1,g=e,v=l,m=!1,_=!1,h="left",w={};Object.defineProperty(w,"type",{get:function(){return g},enumerable:!0}),Object.defineProperty(w,"text",{set:function(e){w.setParams({text:e})},get:function(){return v},enumerable:!0}),Object.defineProperty(w,"color",{set:function(e){w.setParams({color:e})},get:function(){return m||c()},enumerable:!0}),Object.defineProperty(w,"textColor",{set:function(e){w.setParams({text_color:e})},get:function(){return _||p()},enumerable:!0}),Object.defineProperty(w,"isVisible",{set:function(e){w.setParams({is_visible:e})},get:function(){return u},enumerable:!0}),Object.defineProperty(w,"isProgressVisible",{get:function(){return f},enumerable:!0}),Object.defineProperty(w,"isActive",{set:function(e){w.setParams({is_active:e})},get:function(){return d},enumerable:!0}),Object.defineProperty(w,"hasShineEffect",{set:function(e){w.setParams({has_shine_effect:e})},get:function(){return b},enumerable:!0}),o||Object.defineProperty(w,"position",{set:function(e){w.setParams({position:e})},get:function(){return h},enumerable:!0});var y=null;t.onEvent(i,k);var A=null;if(r.tgWebAppDebug){A=document.createElement("tg-bottom-button");var E={display:"none",width:"100%",height:"44px",borderRadius:"0",background:"no-repeat right center",padding:"13px 15px",textAlign:"center",boxSizing:"border-box"};for(var W in E)A.style[W]=E[W];be.appendChild(A),A.addEventListener("click",k,!1),A._bottomButton=w,fe[e]=A}function k(){d&&O(a)}function T(){var e=w.color,t=w.textColor;if(u){var r={is_visible:!0,is_active:d,is_progress_visible:f,text:v,color:e,text_color:t,has_shine_effect:b&&d&&!f};o||(r.position=h)}else r={is_visible:!1};return r}function P(){var e=T(),o=function(e){return void 0===e&&(e=T()),JSON.stringify(e)}(e);y!==o&&(y=o,t.postEvent(n,!1,e),r.tgWebAppDebug&&function(e){e.is_visible?(A.style.display="block",A.style.opacity=e.is_active?"1":"0.8",A.style.cursor=e.is_active?"pointer":"auto",A.disabled=!e.is_active,A.innerText=e.text,A.className=e.has_shine_effect?"shine":"",A.style.backgroundImage=e.is_progress_visible?"url('data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewport="0 0 48 48" width="48px" height="48px"><circle cx="50%" cy="50%" stroke="'+e.text_color+'" stroke-width="2.25" stroke-linecap="round" fill="none" stroke-dashoffset="106" r="9" stroke-dasharray="56.52" rotate="-90"><animate attributeName="stroke-dashoffset" attributeType="XML" dur="360s" from="0" to="12500" repeatCount="indefinite"></animate><animateTransform attributeName="transform" attributeType="XML" type="rotate" dur="1s" from="-90 24 24" to="630 24 24" repeatCount="indefinite"></animateTransform></circle></svg>')+"')":"none",A.style.backgroundColor=e.color,A.style.color=e.text_color):A.style.display="none";he()}(e))}return w.setText=function(e){return w.setParams({text:e})},w.onClick=function(e){return C(a,e),w},w.offClick=function(e){return B(a,e),w},w.show=function(){return w.setParams({is_visible:!0})},w.hide=function(){return w.setParams({is_visible:!1})},w.enable=function(){return w.setParams({is_active:!0})},w.disable=function(){return w.setParams({is_active:!1})},w.showProgress=function(e){return d=!!e,f=!0,P(),w},w.hideProgress=function(){return w.isActive||(d=!0),f=!1,P(),w},w.setParams=function(e){if(void 0!==e.text){var t=S(e.text);if(!t.length)throw console.error("[Telegram.WebApp] Bottom button text is required",e.text),Error("WebAppBottomButtonParamInvalid");if(t.length>64)throw console.error("[Telegram.WebApp] Bottom button text is too long",t),Error("WebAppBottomButtonParamInvalid");v=t}if(void 0!==e.color)if(!1===e.color||null===e.color)m=!1;else{var r=ce(e.color);if(!r)throw console.error("[Telegram.WebApp] Bottom button color format is invalid",e.color),Error("WebAppBottomButtonParamInvalid");m=r}if(void 0!==e.text_color)if(!1===e.text_color||null===e.text_color)_=!1;else{var n=ce(e.text_color);if(!n)throw console.error("[Telegram.WebApp] Bottom button text color format is invalid",e.text_color),Error("WebAppBottomButtonParamInvalid");_=n}if(void 0!==e.is_visible){if(e.is_visible&&!w.text.length)throw console.error("[Telegram.WebApp] Bottom button text is required"),Error("WebAppBottomButtonParamInvalid");u=!!e.is_visible}if(void 0!==e.has_shine_effect&&(b=!!e.has_shine_effect),!o&&void 0!==e.position){if("left"!=e.position&&"right"!=e.position&&"top"!=e.position&&"bottom"!=e.position)throw console.error("[Telegram.WebApp] Bottom button posiition is invalid",e.position),Error("WebAppBottomButtonParamInvalid");h=e.position}return void 0!==e.is_active&&(d=!!e.is_active),P(),w},w},ye=we("main"),Ae=we("secondary"),Ee=function(){var e=!1,r={};Object.defineProperty(r,"isVisible",{set:function(e){s({is_visible:e})},get:function(){return e},enumerable:!0});var o=null;function n(){return{is_visible:e}}function i(){return!!ue("6.10")||(console.warn("[Telegram.WebApp] SettingsButton is not supported in version "+c),!1)}function a(){var e=n(),r=function(e){return void 0===e&&(e=n()),JSON.stringify(e)}(e);o!==r&&(o=r,t.postEvent("web_app_setup_settings_button",!1,e))}function s(t){return i()?(void 0!==t.is_visible&&(e=!!t.is_visible),a(),r):r}return t.onEvent("settings_button_pressed",function(){O("settingsButtonClicked")}),r.onClick=function(e){return i()&&C("settingsButtonClicked",e),r},r.offClick=function(e){return i()&&B("settingsButtonClicked",e),r},r.show=function(){return s({is_visible:!0})},r.hide=function(){return s({is_visible:!1})},r}(),We=function(){var e={};function r(r){if(!ue("6.1"))return console.warn("[Telegram.WebApp] HapticFeedback is not supported in version "+c),e;if("impact"==r.type){if("light"!=r.impact_style&&"medium"!=r.impact_style&&"heavy"!=r.impact_style&&"rigid"!=r.impact_style&&"soft"!=r.impact_style)throw console.error("[Telegram.WebApp] Haptic impact style is invalid",r.impact_style),Error("WebAppHapticImpactStyleInvalid")}else if("notification"==r.type){if("error"!=r.notification_type&&"success"!=r.notification_type&&"warning"!=r.notification_type)throw console.error("[Telegram.WebApp] Haptic notification type is invalid",r.notification_type),Error("WebAppHapticNotificationTypeInvalid")}else if("selection_change"!=r.type)throw console.error("[Telegram.WebApp] Haptic feedback type is invalid",r.type),Error("WebAppHapticFeedbackTypeInvalid");return t.postEvent("web_app_trigger_haptic_feedback",!1,r),e}return e.impactOccurred=function(e){return r({type:"impact",impact_style:e})},e.notificationOccurred=function(e){return r({type:"notification",notification_type:e})},e.selectionChanged=function(){return r({type:"selection_change"})},e}(),ke=function(){var e={};function t(t,r,o){if(!ue("6.9"))throw console.error("[Telegram.WebApp] CloudStorage is not supported in version "+c),Error("WebAppMethodUnsupported");return je(t,r,o),e}return e.setItem=function(e,r,o){return t("saveStorageValue",{key:e,value:r},o)},e.getItem=function(t,r){return e.getItems([t],r?function(e,o){e?r(e):r(null,o[t])}:null)},e.getItems=function(e,r){return t("getStorageValues",{keys:e},r)},e.removeItem=function(t,r){return e.removeItems([t],r)},e.removeItems=function(e,r){return t("deleteStorageValues",{keys:e},r)},e.getKeys=function(e){return t("getStorageKeys",{},e)},e}(),Te=function(){var e=!1,r=!1,o="unknown",n=!1,i=!1,a=!1,s="",l={};Object.defineProperty(l,"isInited",{get:function(){return e},enumerable:!0}),Object.defineProperty(l,"isBiometricAvailable",{get:function(){return e&&r},enumerable:!0}),Object.defineProperty(l,"biometricType",{get:function(){return o||"unknown"},enumerable:!0}),Object.defineProperty(l,"isAccessRequested",{get:function(){return n},enumerable:!0}),Object.defineProperty(l,"isAccessGranted",{get:function(){return n&&i},enumerable:!0}),Object.defineProperty(l,"isBiometricTokenSaved",{get:function(){return a},enumerable:!0}),Object.defineProperty(l,"deviceId",{get:function(){return s||""},enumerable:!0});var p={callbacks:[]},u=!1,d=!1,b=!1;function f(){return!!ue("7.2")||(console.warn("[Telegram.WebApp] BiometricManager is not supported in version "+c),!1)}function g(){if(!e)throw console.error("[Telegram.WebApp] BiometricManager should be inited before using."),Error("WebAppBiometricManagerNotInited");return!0}return t.onEvent("biometry_info_received",function(t,l){e=!0,l.available?(r=!0,o=l.type||"unknown",l.access_requested?(n=!0,i=!!l.access_granted,a=!!l.token_saved):(n=!1,i=!1,a=!1)):(r=!1,o="unknown",n=!1,i=!1,a=!1);if(s=l.device_id||"",p.callbacks.length>0){for(var c=0;c<p.callbacks.length;c++){(0,p.callbacks[c])()}p.callbacks=[]}if(u){var d=u;u=!1,d.callback&&d.callback(i)}O("biometricManagerUpdated")}),t.onEvent("biometry_auth_requested",function(e,t){var r="authorized"==t.status,o=t.token||"";if(d){var n=d;d=!1,n.callback&&n.callback(r,r?o:null)}O("biometricAuthRequested",r?{isAuthenticated:!0,biometricToken:o}:{isAuthenticated:!1})}),t.onEvent("biometry_token_updated",function(e,t){var o=!1;r&&n&&("updated"==t.status?(a=!0,o=!0):"removed"==t.status&&(a=!1,o=!0));if(b){var i=b;b=!1,i.callback&&i.callback(o)}O("biometricTokenUpdated",{isUpdated:o})}),l.init=function(r){return f()?(e||(r&&p.callbacks.push(r),t.postEvent("web_app_biometry_get_info",!1)),l):l},l.requestAccess=function(e,o){if(!f())return l;if(g(),!r)throw console.error("[Telegram.WebApp] Biometrics is not available on this device."),Error("WebAppBiometricManagerBiometricsNotAvailable");if(u)throw console.error("[Telegram.WebApp] Access is already requested"),Error("WebAppBiometricManagerAccessRequested");var n={};if(void 0!==e.reason){var i=S(e.reason);if(i.length>128)throw console.error("[Telegram.WebApp] Biometric reason is too long",i),Error("WebAppBiometricRequestAccessParamInvalid");i.length>0&&(n.reason=i)}return u={callback:o},t.postEvent("web_app_biometry_request_access",!1,n),l},l.authenticate=function(e,o){if(!f())return l;if(g(),!r)throw console.error("[Telegram.WebApp] Biometrics is not available on this device."),Error("WebAppBiometricManagerBiometricsNotAvailable");if(!i)throw console.error("[Telegram.WebApp] Biometric access was not granted by the user."),Error("WebAppBiometricManagerBiometricAccessNotGranted");if(d)throw console.error("[Telegram.WebApp] Authentication request is already in progress."),Error("WebAppBiometricManagerAuthenticationRequested");var n={};if(void 0!==e.reason){var a=S(e.reason);if(a.length>128)throw console.error("[Telegram.WebApp] Biometric reason is too long",a),Error("WebAppBiometricRequestAccessParamInvalid");a.length>0&&(n.reason=a)}return d={callback:o},t.postEvent("web_app_biometry_request_auth",!1,n),l},l.updateBiometricToken=function(e,o){if(!f())return l;if((e=e||"").length>1024)throw console.error("[Telegram.WebApp] Token is too long",e),Error("WebAppBiometricManagerTokenInvalid");if(g(),!r)throw console.error("[Telegram.WebApp] Biometrics is not available on this device."),Error("WebAppBiometricManagerBiometricsNotAvailable");if(!i)throw console.error("[Telegram.WebApp] Biometric access was not granted by the user."),Error("WebAppBiometricManagerBiometricAccessNotGranted");if(b)throw console.error("[Telegram.WebApp] Token request is already in progress."),Error("WebAppBiometricManagerTokenUpdateRequested");return b={callback:o},t.postEvent("web_app_biometry_update_token",!1,{token:e}),l},l.openSettings=function(){if(!f())return l;if(g(),!r)throw console.error("[Telegram.WebApp] Biometrics is not available on this device."),Error("WebAppBiometricManagerBiometricsNotAvailable");if(!n)throw console.error("[Telegram.WebApp] Biometric access was not requested yet."),Error("WebAppBiometricManagerBiometricsAccessNotRequested");return i?(console.warn("[Telegram.WebApp] Biometric access was granted by the user, no need to go to settings."),l):(t.postEvent("web_app_biometry_open_settings",!1),l)},l}(),Pe=function(){var e=!1,r=!1,o=!1,n=!1,i={};Object.defineProperty(i,"isInited",{get:function(){return e},enumerable:!0}),Object.defineProperty(i,"isLocationAvailable",{get:function(){return e&&r},enumerable:!0}),Object.defineProperty(i,"isAccessRequested",{get:function(){return o},enumerable:!0}),Object.defineProperty(i,"isAccessGranted",{get:function(){return o&&n},enumerable:!0});var a={callbacks:[]},s={callbacks:[]};function l(e){if(s.callbacks.length>0){for(var t=0;t<s.callbacks.length;t++){(0,s.callbacks[t])(e)}s.callbacks=[]}null!==e&&O("locationRequested",{locationData:e})}function p(){return!!ue("8.0")||(console.warn("[Telegram.WebApp] LocationManager is not supported in version "+c),!1)}function u(){if(!e)throw console.error("[Telegram.WebApp] LocationManager should be inited before using."),Error("WebAppLocationManagerNotInited");return!0}return t.onEvent("location_checked",function(t,i){e=!0,i.available?(r=!0,i.access_requested?(o=!0,n=!!i.access_granted):(o=!1,n=!1)):(r=!1,o=!1,n=!1);if(a.callbacks.length>0){for(var s=0;s<a.callbacks.length;s++){(0,a.callbacks[s])()}a.callbacks=[]}O("locationManagerUpdated")}),t.onEvent("location_requested",function(e,i){if(i.available){var s={latitude:i.latitude,longitude:i.longitude,altitude:null,course:null,speed:null,horizontal_accuracy:null,vertical_accuracy:null,course_accuracy:null,speed_accuracy:null};void 0!==i.altitude&&null!==i.altitude&&(s.altitude=i.altitude),void 0!==i.course&&null!==i.course&&(s.course=i.course%360),void 0!==i.speed&&null!==i.speed&&(s.speed=i.speed),void 0!==i.horizontal_accuracy&&null!==i.horizontal_accuracy&&(s.horizontal_accuracy=i.horizontal_accuracy),void 0!==i.vertical_accuracy&&null!==i.vertical_accuracy&&(s.vertical_accuracy=i.vertical_accuracy),void 0!==i.course_accuracy&&null!==i.course_accuracy&&(s.course_accuracy=i.course_accuracy),void 0!==i.speed_accuracy&&null!==i.speed_accuracy&&(s.speed_accuracy=i.speed_accuracy)}else s=null;i.available&&r&&o&&n?l(s):(a.callbacks.push(function(){l(s)}),t.postEvent("web_app_check_location",!1))}),i.init=function(r){return p()?(e||(r&&a.callbacks.push(r),t.postEvent("web_app_check_location",!1)),i):i},i.getLocation=function(e){if(!p())return i;if(u(),!r)throw console.error("[Telegram.WebApp] Location is not available on this device."),Error("WebAppLocationManagerLocationNotAvailable");return s.callbacks.push(e),t.postEvent("web_app_request_location"),i},i.openSettings=function(){if(!p())return i;if(u(),!r)throw console.error("[Telegram.WebApp] Location is not available on this device."),Error("WebAppLocationManagerLocationNotAvailable");if(!o)throw console.error("[Telegram.WebApp] Location access was not requested yet."),Error("WebAppLocationManagerLocationAccessNotRequested");return n?(console.warn("[Telegram.WebApp] Location access was granted by the user, no need to go to settings."),i):(t.postEvent("web_app_open_location_settings",!1),i)},i}(),xe=function(){var e=!1,r=null,o=null,n=null,i=[],a=[],s={};function l(){return!!ue("8.0")||(console.warn("[Telegram.WebApp] Accelerometer is not supported in version "+c),!1)}return Object.defineProperty(s,"isStarted",{get:function(){return e},enumerable:!0}),Object.defineProperty(s,"x",{get:function(){return r},enumerable:!0}),Object.defineProperty(s,"y",{get:function(){return o},enumerable:!0}),Object.defineProperty(s,"z",{get:function(){return n},enumerable:!0}),t.onEvent("accelerometer_started",function(t,r){if(e=!0,i.length>0){for(var o=0;o<i.length;o++){(0,i[o])(!0)}i=[]}O("accelerometerStarted")}),t.onEvent("accelerometer_stopped",function(t,r){if(e=!1,a.length>0){for(var o=0;o<a.length;o++){(0,a[o])(!0)}a=[]}O("accelerometerStopped")}),t.onEvent("accelerometer_changed",function(e,t){r=t.x,o=t.y,n=t.z,O("accelerometerChanged")}),t.onEvent("accelerometer_failed",function(e,t){if(i.length>0){for(var r=0;r<i.length;r++){(0,i[r])(!1)}i=[]}O("accelerometerFailed",{error:t.error})}),s.start=function(e,r){if(e=e||{},!l())return s;var o={},n=parseInt(e.refresh_rate||1e3);return isNaN(n)||n<20||n>1e3?console.warn("[Telegram.WebApp] Accelerometer refresh_rate is invalid",n):o.refresh_rate=n,r&&i.push(r),t.postEvent("web_app_start_accelerometer",!1,o),s},s.stop=function(e){return l()?(e&&a.push(e),t.postEvent("web_app_stop_accelerometer"),s):s},s}(),Se=function(){var e=!1,r=null,o=null,n=null,i=!1,a=[],s=[],l={};function p(){return!!ue("8.0")||(console.warn("[Telegram.WebApp] DeviceOrientation is not supported in version "+c),!1)}return Object.defineProperty(l,"isStarted",{get:function(){return e},enumerable:!0}),Object.defineProperty(l,"absolute",{get:function(){return i},enumerable:!0}),Object.defineProperty(l,"alpha",{get:function(){return r},enumerable:!0}),Object.defineProperty(l,"beta",{get:function(){return o},enumerable:!0}),Object.defineProperty(l,"gamma",{get:function(){return n},enumerable:!0}),t.onEvent("device_orientation_started",function(t,r){if(e=!0,a.length>0){for(var o=0;o<a.length;o++){(0,a[o])(!0)}a=[]}O("deviceOrientationStarted")}),t.onEvent("device_orientation_stopped",function(t,r){if(e=!1,s.length>0){for(var o=0;o<s.length;o++){(0,s[o])(!0)}s=[]}O("deviceOrientationStopped")}),t.onEvent("device_orientation_changed",function(e,t){i=!!t.absolute,r=t.alpha,o=t.beta,n=t.gamma,O("deviceOrientationChanged")}),t.onEvent("device_orientation_failed",function(e,t){if(a.length>0){for(var r=0;r<a.length;r++){(0,a[r])(!1)}a=[]}O("deviceOrientationFailed",{error:t.error})}),l.start=function(e,r){if(e=e||{},!p())return l;var o={},n=parseInt(e.refresh_rate||1e3);return isNaN(n)||n<20||n>1e3?console.warn("[Telegram.WebApp] DeviceOrientation refresh_rate is invalid",n):o.refresh_rate=n,o.need_absolute=!!e.need_absolute,r&&a.push(r),t.postEvent("web_app_start_device_orientation",!1,o),l},l.stop=function(e){return p()?(e&&s.push(e),t.postEvent("web_app_stop_device_orientation"),l):l},l}(),Oe=function(){var e=!1,r=null,o=null,n=null,i=[],a=[],s={};function l(){return!!ue("8.0")||(console.warn("[Telegram.WebApp] Gyroscope is not supported in version "+c),!1)}return Object.defineProperty(s,"isStarted",{get:function(){return e},enumerable:!0}),Object.defineProperty(s,"x",{get:function(){return r},enumerable:!0}),Object.defineProperty(s,"y",{get:function(){return o},enumerable:!0}),Object.defineProperty(s,"z",{get:function(){return n},enumerable:!0}),t.onEvent("gyroscope_started",function(t,r){if(e=!0,i.length>0){for(var o=0;o<i.length;o++){(0,i[o])(!0)}i=[]}O("gyroscopeStarted")}),t.onEvent("gyroscope_stopped",function(t,r){if(e=!1,a.length>0){for(var o=0;o<a.length;o++){(0,a[o])(!0)}a=[]}O("gyroscopeStopped")}),t.onEvent("gyroscope_changed",function(e,t){r=t.x,o=t.y,n=t.z,O("gyroscopeChanged")}),t.onEvent("gyroscope_failed",function(e,t){if(i.length>0){for(var r=0;r<i.length;r++){(0,i[r])(!1)}i=[]}O("gyroscopeFailed",{error:t.error})}),s.start=function(e,r){if(e=e||{},!l())return s;var o={},n=parseInt(e.refresh_rate||1e3);return isNaN(n)||n<20||n>1e3?console.warn("[Telegram.WebApp] Gyroscope refresh_rate is invalid",n):o.refresh_rate=n,r&&i.push(r),t.postEvent("web_app_start_gyroscope",!1,o),s},s.stop=function(e){return l()?(e&&a.push(e),t.postEvent("web_app_stop_gyroscope"),s):s},s}(),Ce={};Y=!1;var Be=!1;var Ie=!1;var qe=!1;var Me=!1;function je(e,r,o){if(!ue("6.9"))throw console.error("[Telegram.WebApp] Method invokeCustomMethod is not supported in version "+c),Error("WebAppMethodUnsupported");var n=N(16),i={req_id:n,method:e,params:r||{}};U[n]={callback:o},t.postEvent("web_app_invoke_custom_method",!1,i)}window.Telegram||(window.Telegram={}),Object.defineProperty(n,"initData",{get:function(){return i},enumerable:!0}),Object.defineProperty(n,"initDataUnsafe",{get:function(){return a},enumerable:!0}),Object.defineProperty(n,"version",{get:function(){return c},enumerable:!0}),Object.defineProperty(n,"platform",{get:function(){return p},enumerable:!0}),Object.defineProperty(n,"colorScheme",{get:function(){return l},enumerable:!0}),Object.defineProperty(n,"themeParams",{get:function(){return s},enumerable:!0}),Object.defineProperty(n,"isExpanded",{get:function(){return H},enumerable:!0}),Object.defineProperty(n,"viewportHeight",{get:function(){return(!1===D?window.innerHeight:D)-ge},enumerable:!0}),Object.defineProperty(n,"viewportStableHeight",{get:function(){return(!1===R?window.innerHeight:R)-ge},enumerable:!0}),Object.defineProperty(n,"safeAreaInset",{get:function(){return V},enumerable:!0}),Object.defineProperty(n,"contentSafeAreaInset",{get:function(){return z},enumerable:!0}),Object.defineProperty(n,"isClosingConfirmationEnabled",{set:function(e){var r;r=e,ue("6.2")?(G=!!r,t.postEvent("web_app_setup_closing_behavior",!1,{need_confirmation:G})):console.warn("[Telegram.WebApp] Closing confirmation is not supported in version "+c)},get:function(){return G},enumerable:!0}),Object.defineProperty(n,"isVerticalSwipesEnabled",{set:function(e){var r;r=e,ue("7.7")?(J=!!r,t.postEvent("web_app_setup_swipe_behavior",!1,{allow_vertical_swipe:J})):console.warn("[Telegram.WebApp] Changing swipes behavior is not supported in version "+c)},get:function(){return J},enumerable:!0}),Object.defineProperty(n,"isFullscreen",{get:function(){return d},enumerable:!0}),Object.defineProperty(n,"isOrientationLocked",{set:function(e){var r;r=e,ue("8.0")?(M(r),t.postEvent("web_app_toggle_orientation_lock",!1,{locked:b})):console.warn("[Telegram.WebApp] Orientation locking is not supported in version "+c)},get:function(){return b},enumerable:!0}),Object.defineProperty(n,"isActive",{get:function(){return u},enumerable:!0}),Object.defineProperty(n,"headerColor",{set:function(e){!function(e){if(ue("6.1")){ue("6.9")||(s.bg_color&&s.bg_color==e?e="bg_color":s.secondary_bg_color&&s.secondary_bg_color==e&&(e="secondary_bg_color"));var t=null,r=null;if("bg_color"==e||"secondary_bg_color"==e)r=e;else if(ue("6.9")&&!(t=ce(e)))throw console.error("[Telegram.WebApp] Header color format is invalid",e),Error("WebAppHeaderColorInvalid");if(!ue("6.9")&&"bg_color"!=r&&"secondary_bg_color"!=r)throw console.error("[Telegram.WebApp] Header color key should be one of Telegram.WebApp.themeParams.bg_color, Telegram.WebApp.themeParams.secondary_bg_color, 'bg_color', 'secondary_bg_color'",e),Error("WebAppHeaderColorKeyInvalid");g=r,v=t,te()}else console.warn("[Telegram.WebApp] Header color is not supported in version "+c)}(e)},get:function(){return"secondary_bg_color"==g?s.secondary_bg_color:"bg_color"==g?s.bg_color:v},enumerable:!0}),Object.defineProperty(n,"backgroundColor",{set:function(e){!function(e){if(ue("6.1")){var t;if("bg_color"==e||"secondary_bg_color"==e)t=e;else if(!(t=ce(e)))throw console.error("[Telegram.WebApp] Background color format is invalid",e),Error("WebAppBackgroundColorInvalid");f=t,ne()}else console.warn("[Telegram.WebApp] Background color is not supported in version "+c)}(e)},get:function(){return re()},enumerable:!0}),Object.defineProperty(n,"bottomBarColor",{set:function(e){!function(e){if(ue("7.10")){var t;if("bg_color"==e||"secondary_bg_color"==e||"bottom_bar_bg_color"==e)t=e;else if(!(t=ce(e)))throw console.error("[Telegram.WebApp] Bottom bar color format is invalid",e),Error("WebAppBottomBarColorInvalid");ie=t,le(),window.Telegram.WebApp.SecondaryButton.setParams({})}else console.warn("[Telegram.WebApp] Bottom bar color is not supported in version "+c)}(e)},get:function(){return ae()},enumerable:!0}),Object.defineProperty(n,"BackButton",{value:de,enumerable:!0}),Object.defineProperty(n,"MainButton",{value:ye,enumerable:!0}),Object.defineProperty(n,"SecondaryButton",{value:Ae,enumerable:!0}),Object.defineProperty(n,"SettingsButton",{value:Ee,enumerable:!0}),Object.defineProperty(n,"HapticFeedback",{value:We,enumerable:!0}),Object.defineProperty(n,"CloudStorage",{value:ke,enumerable:!0}),Object.defineProperty(n,"BiometricManager",{value:Te,enumerable:!0}),Object.defineProperty(n,"Accelerometer",{value:xe,enumerable:!0}),Object.defineProperty(n,"DeviceOrientation",{value:Se,enumerable:!0}),Object.defineProperty(n,"Gyroscope",{value:Oe,enumerable:!0}),Object.defineProperty(n,"LocationManager",{value:Pe,enumerable:!0}),n.isVersionAtLeast=function(e){return ue(e)},n.setHeaderColor=function(e){n.headerColor=e},n.setBackgroundColor=function(e){n.backgroundColor=e},n.setBottomBarColor=function(e){n.bottomBarColor=e},n.enableClosingConfirmation=function(){n.isClosingConfirmationEnabled=!0},n.disableClosingConfirmation=function(){n.isClosingConfirmationEnabled=!1},n.enableVerticalSwipes=function(){n.isVerticalSwipesEnabled=!0},n.disableVerticalSwipes=function(){n.isVerticalSwipesEnabled=!1},n.lockOrientation=function(){n.isOrientationLocked=!0},n.unlockOrientation=function(){n.isOrientationLocked=!1},n.requestFullscreen=function(){if(!ue("8.0"))throw console.error("[Telegram.WebApp] Method requestFullscreen is not supported in version "+c),Error("WebAppMethodUnsupported");t.postEvent("web_app_request_fullscreen")},n.exitFullscreen=function(){if(!ue("8.0"))throw console.error("[Telegram.WebApp] Method exitFullscreen is not supported in version "+c),Error("WebAppMethodUnsupported");t.postEvent("web_app_exit_fullscreen")},n.addToHomeScreen=function(){if(!ue("8.0"))throw console.error("[Telegram.WebApp] Method addToHomeScreen is not supported in version "+c),Error("WebAppMethodUnsupported");t.postEvent("web_app_add_to_home_screen")},n.checkHomeScreenStatus=function(e){if(!ue("8.0"))throw console.error("[Telegram.WebApp] Method checkHomeScreenStatus is not supported in version "+c),Error("WebAppMethodUnsupported");e&&Q.push(e),t.postEvent("web_app_check_home_screen")},n.onEvent=function(e,t){C(e,t)},n.offEvent=function(e,t){B(e,t)},n.sendData=function(e){if(!e||!e.length)throw console.error("[Telegram.WebApp] Data is required",e),Error("WebAppDataInvalid");if(function(e){if(window.Blob)try{return new Blob([e]).size}catch(e){}for(var t=e.length,r=e.length-1;r>=0;r--){var o=e.charCodeAt(r);o>127&&o<=2047?t++:o>2047&&o<=65535&&(t+=2),o>=56320&&o<=57343&&r--}return t}(e)>4096)throw console.error("[Telegram.WebApp] Data is too long",e),Error("WebAppDataInvalid");t.postEvent("web_app_data_send",!1,{data:e})},n.switchInlineQuery=function(e,o){if(!ue("6.6"))throw console.error("[Telegram.WebApp] Method switchInlineQuery is not supported in version "+c),Error("WebAppMethodUnsupported");if(!r.tgWebAppBotInline)throw console.error("[Telegram.WebApp] Inline mode is disabled for this bot. Read more about inline mode: https://core.telegram.org/bots/inline"),Error("WebAppInlineModeDisabled");if((e=e||"").length>256)throw console.error("[Telegram.WebApp] Inline query is too long",e),Error("WebAppInlineQueryInvalid");var n=[];if(o){if(!Array.isArray(o))throw console.error("[Telegram.WebApp] Choose chat types should be an array",o),Error("WebAppInlineChooseChatTypesInvalid");for(var i={users:1,bots:1,groups:1,channels:1},a=0;a<o.length;a++){var s=o[a];if(!i[s])throw console.error("[Telegram.WebApp] Choose chat type is invalid",s),Error("WebAppInlineChooseChatTypeInvalid");2!=i[s]&&(i[s]=2,n.push(s))}}t.postEvent("web_app_switch_inline_query",!1,{query:e,chat_types:n})},n.openLink=function(e,r){var o=document.createElement("A");if(o.href=e,"http:"!=o.protocol&&"https:"!=o.protocol)throw console.error("[Telegram.WebApp] Url protocol is not supported",e),Error("WebAppTgUrlInvalid");e=o.href;if(r=r||{},ue("6.1")){var n={url:e};ue("6.4")&&r.try_instant_view&&(n.try_instant_view=!0),ue("7.6")&&r.try_browser&&(n.try_browser=r.try_browser),t.postEvent("web_app_open_link",!1,n)}else window.open(e,"_blank")},n.openTelegramLink=function(e,r){var n=document.createElement("A");if(n.href=e,"http:"!=n.protocol&&"https:"!=n.protocol)throw console.error("[Telegram.WebApp] Url protocol is not supported",e),Error("WebAppTgUrlInvalid");if("t.me"!=n.hostname)throw console.error("[Telegram.WebApp] Url host is not supported",e),Error("WebAppTgUrlInvalid");var i=n.pathname+n.search;if(r=r||{},o||ue("6.1")){var a={path_full:i};r.force_request&&(a.force_request=!0),t.postEvent("web_app_open_tg_link",!1,a)}else location.href="https://t.me"+i},n.openInvoice=function(e,r){var o,n,i=document.createElement("A");if(i.href=e,"http:"!=i.protocol&&"https:"!=i.protocol||"t.me"!=i.hostname||!(o=i.pathname.match(/^\/(\$|invoice\/)([A-Za-z0-9\-_=]+)$/))||!(n=o[2]))throw console.error("[Telegram.WebApp] Invoice url is invalid",e),Error("WebAppInvoiceUrlInvalid");if(!ue("6.1"))throw console.error("[Telegram.WebApp] Method openInvoice is not supported in version "+c),Error("WebAppMethodUnsupported");if(Ce[n])throw console.error("[Telegram.WebApp] Invoice is already opened"),Error("WebAppInvoiceOpened");Ce[n]={url:e,callback:r},t.postEvent("web_app_open_invoice",!1,{slug:n})},n.showPopup=function(e,r){if(!ue("6.2"))throw console.error("[Telegram.WebApp] Method showPopup is not supported in version "+c),Error("WebAppMethodUnsupported");if(Y)throw console.error("[Telegram.WebApp] Popup is already opened"),Error("WebAppPopupOpened");var o="",n="",i=[],a={};if(void 0!==e.title){if((o=S(e.title)).length>64)throw console.error("[Telegram.WebApp] Popup title is too long",o),Error("WebAppPopupParamInvalid");o.length>0&&(a.title=o)}if(void 0!==e.message&&(n=S(e.message)),!n.length)throw console.error("[Telegram.WebApp] Popup message is required",e.message),Error("WebAppPopupParamInvalid");if(n.length>256)throw console.error("[Telegram.WebApp] Popup message is too long",n),Error("WebAppPopupParamInvalid");if(a.message=n,void 0!==e.buttons){if(!Array.isArray(e.buttons))throw console.error("[Telegram.WebApp] Popup buttons should be an array",e.buttons),Error("WebAppPopupParamInvalid");for(var s=0;s<e.buttons.length;s++){var l=e.buttons[s],p={},u="";if(void 0!==l.id&&(u=l.id.toString()).length>64)throw console.error("[Telegram.WebApp] Popup button id is too long",u),Error("WebAppPopupParamInvalid");p.id=u;var d=l.type;if(void 0===d&&(d="default"),p.type=d,"ok"==d||"close"==d||"cancel"==d);else{if("default"!=d&&"destructive"!=d)throw console.error("[Telegram.WebApp] Popup button type is invalid",d),Error("WebAppPopupParamInvalid");var b="";if(void 0!==l.text&&(b=S(l.text)),!b.length)throw console.error("[Telegram.WebApp] Popup button text is required for type "+d,l.text),Error("WebAppPopupParamInvalid");if(b.length>64)throw console.error("[Telegram.WebApp] Popup button text is too long",b),Error("WebAppPopupParamInvalid");p.text=b}i.push(p)}}else i.push({id:"",type:"close"});if(i.length<1)throw console.error("[Telegram.WebApp] Popup should have at least one button"),Error("WebAppPopupParamInvalid");if(i.length>3)throw console.error("[Telegram.WebApp] Popup should not have more than 3 buttons"),Error("WebAppPopupParamInvalid");a.buttons=i,Y={callback:r},t.postEvent("web_app_open_popup",!1,a)},n.showAlert=function(e,t){n.showPopup({message:e},t?function(){t()}:null)},n.showConfirm=function(e,t){n.showPopup({message:e,buttons:[{type:"ok",id:"ok"},{type:"cancel"}]},t?function(e){t("ok"==e)}:null)},n.showScanQrPopup=function(e,r){if(!ue("6.4"))throw console.error("[Telegram.WebApp] Method showScanQrPopup is not supported in version "+c),Error("WebAppMethodUnsupported");if(Be)throw console.error("[Telegram.WebApp] Popup is already opened"),Error("WebAppScanQrPopupOpened");var o="",n={};if(void 0!==e.text){if((o=S(e.text)).length>64)throw console.error("[Telegram.WebApp] Scan QR popup text is too long",o),Error("WebAppScanQrPopupParamInvalid");o.length>0&&(n.text=o)}Be={callback:r},t.postEvent("web_app_open_scan_qr_popup",!1,n)},n.closeScanQrPopup=function(){if(!ue("6.4"))throw console.error("[Telegram.WebApp] Method closeScanQrPopup is not supported in version "+c),Error("WebAppMethodUnsupported");Be=!1,t.postEvent("web_app_close_scan_qr_popup",!1)},n.readTextFromClipboard=function(e){if(!ue("6.4"))throw console.error("[Telegram.WebApp] Method readTextFromClipboard is not supported in version "+c),Error("WebAppMethodUnsupported");var r=N(16),o={req_id:r};U[r]={callback:e},t.postEvent("web_app_read_text_from_clipboard",!1,o)},n.requestWriteAccess=function(e){if(!ue("6.9"))throw console.error("[Telegram.WebApp] Method requestWriteAccess is not supported in version "+c),Error("WebAppMethodUnsupported");if(Ie)throw console.error("[Telegram.WebApp] Write access is already requested"),Error("WebAppWriteAccessRequested");Ie={callback:e},t.postEvent("web_app_request_write_access")},n.requestContact=function(e){if(!ue("6.9"))throw console.error("[Telegram.WebApp] Method requestContact is not supported in version "+c),Error("WebAppMethodUnsupported");if(qe)throw console.error("[Telegram.WebApp] Contact is already requested"),Error("WebAppContactRequested");qe={callback:e},t.postEvent("web_app_request_phone")},n.downloadFile=function(e,r){if(!ue("8.0"))throw console.error("[Telegram.WebApp] Method downloadFile is not supported in version "+c),Error("WebAppMethodUnsupported");if(Me)throw console.error("[Telegram.WebApp] Popup is already opened"),Error("WebAppDownloadFilePopupOpened");var o=document.createElement("A"),n={};if(!e||!e.url||!e.url.length)throw console.error("[Telegram.WebApp] Url is required"),Error("WebAppDownloadFileParamInvalid");if(o.href=e.url,"https:"!=o.protocol)throw console.error("[Telegram.WebApp] Url protocol is not supported",url),Error("WebAppDownloadFileParamInvalid");if(n.url=o.href,!e||!e.file_name||!e.file_name.length)throw console.error("[Telegram.WebApp] File name is required"),Error("WebAppDownloadFileParamInvalid");n.file_name=e.file_name,Me={callback:r},t.postEvent("web_app_request_file_download",!1,n)},n.shareToStory=function(e,r){if(r=r||{},!ue("7.8"))throw console.error("[Telegram.WebApp] Method shareToStory is not supported in version "+c),Error("WebAppMethodUnsupported");var o=document.createElement("A");if(o.href=e,"http:"!=o.protocol&&"https:"!=o.protocol)throw console.error("[Telegram.WebApp] Media url protocol is not supported",url),Error("WebAppMediaUrlInvalid");var n={};if(n.media_url=o.href,void 0!==r.text){var i=S(r.text);if(i.length>2048)throw console.error("[Telegram.WebApp] Text is too long",i),Error("WebAppShareToStoryParamInvalid");i.length>0&&(n.text=i)}if(void 0!==r.widget_link){if(r.widget_link=r.widget_link||{},o.href=r.widget_link.url,"http:"!=o.protocol&&"https:"!=o.protocol)throw console.error("[Telegram.WebApp] Link protocol is not supported",url),Error("WebAppShareToStoryParamInvalid");var a={url:o.href};if(void 0!==r.widget_link.name){var s=S(r.widget_link.name);if(s.length>48)throw console.error("[Telegram.WebApp] Link name is too long",s),Error("WebAppShareToStoryParamInvalid");s.length>0&&(a.name=s)}n.widget_link=a}t.postEvent("web_app_share_to_story",!1,n)},n.shareMessage=function(e,r){if(!ue("8.0"))throw console.error("[Telegram.WebApp] Method shareMessage is not supported in version "+c),Error("WebAppMethodUnsupported");if($)throw console.error("[Telegram.WebApp] Share message is already opened"),Error("WebAppShareMessageOpened");$={callback:r},t.postEvent("web_app_send_prepared_message",!1,{id:e})},n.setEmojiStatus=function(e,r,o){if(r=r||{},!ue("8.0"))throw console.error("[Telegram.WebApp] Method setEmojiStatus is not supported in version "+c),Error("WebAppMethodUnsupported");var n={};if(n.custom_emoji_id=e,void 0!==r.duration&&(n.duration=r.duration),K)throw console.error("[Telegram.WebApp] Emoji status is already requested"),Error("WebAppEmojiStatusRequested");K={callback:o},t.postEvent("web_app_set_emoji_status",!1,n)},n.requestEmojiStatusAccess=function(e){if(!ue("8.0"))throw console.error("[Telegram.WebApp] Method requestEmojiStatusAccess is not supported in version "+c),Error("WebAppMethodUnsupported");if(X)throw console.error("[Telegram.WebApp] Emoji status permission is already requested"),Error("WebAppEmojiStatusAccessRequested");X={callback:e},t.postEvent("web_app_request_emoji_status_access")},n.invokeCustomMethod=function(e,t,r){je(e,t,r)},n.ready=function(){t.postEvent("web_app_ready")},n.expand=function(){t.postEvent("web_app_expand")},n.close=function(e){e=e||{};var r={};ue("7.6")&&e.return_back&&(r.return_back=!0),t.postEvent("web_app_close",!1,r)},window.Telegram.WebApp=n,te(),ne(),le(),F(),r.tgWebAppShowSettings&&Ee.show(),window.addEventListener("resize",x),o&&document.addEventListener("click",function(e){if(!e.metaKey&&!e.ctrlKey){for(var t=e.target;"A"!=t.tagName&&t.parentNode;)t=t.parentNode;"A"!=t.tagName||"_blank"==t.target||"http:"!=t.protocol&&"https:"!=t.protocol||"t.me"!=t.hostname||(n.openTgLink(t.href),e.preventDefault())}}),t.onEvent("theme_changed",function(e,t){t.theme_params&&(j(t.theme_params),window.Telegram.WebApp.MainButton.setParams({}),window.Telegram.WebApp.SecondaryButton.setParams({}),te(),ne(),le(),O("themeChanged"))}),t.onEvent("viewport_changed",function(e,t){t.height&&(window.removeEventListener("resize",x),F(t))}),t.onEvent("safe_area_changed",function(e,t){t&&function(e){void 0!==e&&(void 0!==e.top&&(V.top=e.top),void 0!==e.bottom&&(V.bottom=e.bottom),void 0!==e.left&&(V.left=e.left),void 0!==e.right&&(V.right=e.right),O("safeAreaChanged"));I("safe-area-inset-top",V.top+"px"),I("safe-area-inset-bottom",V.bottom+"px"),I("safe-area-inset-left",V.left+"px"),I("safe-area-inset-right",V.right+"px")}(t)}),t.onEvent("content_safe_area_changed",function(e,t){t&&function(e){void 0!==e&&(void 0!==e.top&&(z.top=e.top),void 0!==e.bottom&&(z.bottom=e.bottom),void 0!==e.left&&(z.left=e.left),void 0!==e.right&&(z.right=e.right),O("contentSafeAreaChanged"));I("content-safe-area-inset-top",z.top+"px"),I("content-safe-area-inset-bottom",z.bottom+"px"),I("content-safe-area-inset-left",z.left+"px"),I("content-safe-area-inset-right",z.right+"px")}(t)}),t.onEvent("visibility_changed",function(e,t){t.is_visible?(u=!0,O("activated")):(u=!1,O("deactivated"))}),t.onEvent("invoice_closed",function(e,t){if(t.slug&&Ce[t.slug]){var r=Ce[t.slug];delete Ce[t.slug],r.callback&&r.callback(t.status),O("invoiceClosed",{url:r.url,status:t.status})}}),t.onEvent("popup_closed",function(e,t){if(Y){var r=Y;Y=!1;var o=null;void 0!==t.button_id&&(o=t.button_id),r.callback&&r.callback(o),O("popupClosed",{button_id:o})}}),t.onEvent("qr_text_received",function(e,r){if(Be){var o=Be,n=null;void 0!==r.data&&(n=r.data),o.callback&&o.callback(n)&&(Be=!1,t.postEvent("web_app_close_scan_qr_popup",!1)),O("qrTextReceived",{data:n})}}),t.onEvent("scan_qr_popup_closed",function(e,t){Be=!1,O("scanQrPopupClosed")}),t.onEvent("clipboard_text_received",function(e,t){if(t.req_id&&U[t.req_id]){var r=U[t.req_id];delete U[t.req_id];var o=null;void 0!==t.data&&(o=t.data),r.callback&&r.callback(o),O("clipboardTextReceived",{data:o})}}),t.onEvent("write_access_requested",function(e,t){if(Ie){var r=Ie;Ie=!1,r.callback&&r.callback("allowed"==t.status),O("writeAccessRequested",{status:t.status})}}),t.onEvent("phone_requested",function(t,r){if(qe){var o=qe;qe=!1;var n="sent"==r.status,i={status:r.status};n?(a=function(t){if(t&&t.length)for(var r in i.response=t,i.responseUnsafe=e.urlParseQueryString(t),i.responseUnsafe){var a=i.responseUnsafe[r];try{("{"==a.substr(0,1)&&"}"==a.substr(-1)||"["==a.substr(0,1)&&"]"==a.substr(-1))&&(i.responseUnsafe[r]=JSON.parse(a))}catch(e){}}o.callback&&o.callback(n,i),O("contactRequested",i)},c=0,p=function(){je("getRequestedContact",{},function(e,t){t&&t.length?(clearTimeout(l),a(t)):s=setTimeout(p,c+=50)})},l=setTimeout(function(){clearTimeout(s),a("")},3e3),p()):(o.callback&&o.callback(n,i),O("contactRequested",i))}var a,s,l,c,p}),t.onEvent("file_download_requested",function(e,t){if(Me){var r=Me;Me=!1;var o="downloading"==t.status;r.callback&&r.callback(o),O("fileDownloadRequested",{status:o?"downloading":"cancelled"})}}),t.onEvent("custom_method_invoked",function(e,t){if(t.req_id&&U[t.req_id]){var r=U[t.req_id];delete U[t.req_id];var o=null,n=null;void 0!==t.result&&(o=t.result),void 0!==t.error&&(n=t.error),r.callback&&r.callback(n,o)}}),t.onEvent("fullscreen_changed",function(e,t){q(t.is_fullscreen),O("fullscreenChanged")}),t.onEvent("fullscreen_failed",function(e,t){"ALREADY_FULLSCREEN"!=t.error||d||q(!0),O("fullscreenFailed",{error:t.error})}),t.onEvent("home_screen_added",function(e,t){O("homeScreenAdded")}),t.onEvent("home_screen_checked",function(e,t){var r=t.status||"unknown";if(Q.length>0){for(var o=0;o<Q.length;o++){(0,Q[o])(r)}Q=[]}O("homeScreenChecked",{status:r})}),t.onEvent("prepared_message_sent",function(e,t){if($){var r=$;$=!1,r.callback&&r.callback(!0),O("shareMessageSent")}}),t.onEvent("prepared_message_failed",function(e,t){if($){var r=$;$=!1,r.callback&&r.callback(!1),O("shareMessageFailed",{error:t.error})}}),t.onEvent("emoji_status_set",function(e,t){if(K){var r=K;K=!1,r.callback&&r.callback(!0),O("emojiStatusSet")}}),t.onEvent("emoji_status_failed",function(e,t){if(K){var r=K;K=!1,r.callback&&r.callback(!1),O("emojiStatusFailed",{error:t.error})}}),t.onEvent("emoji_status_access_requested",function(e,t){if(X){var r=X;X=!1,r.callback&&r.callback("allowed"==t.status),O("emojiStatusAccessRequested",{status:t.status})}}),t.postEvent("web_app_request_theme"),t.postEvent("web_app_request_viewport"),t.postEvent("web_app_request_safe_area"),t.postEvent("web_app_request_content_safe_area")}();</script>
+<script id="app-js">
+(function () {
+  "use strict";
+
+  /* ================= Telegram и хранилище ================= */
+  var tg = (window.Telegram && window.Telegram.WebApp) || null;
+  var inTelegram = !!(tg && tg.initData);
+  var hasCloud = false;
+  try { hasCloud = !!(inTelegram && tg.CloudStorage && tg.isVersionAtLeast("6.9")); } catch (e) { hasCloud = false; }
+  try {
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.isVersionAtLeast && tg.isVersionAtLeast("7.7") && tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+    }
+  } catch (e) { /* ignore */ }
+
+  var LS_KEY = "vm_tg_tpl_v1";
+  var MAXLEN = 3900; // лимит значения CloudStorage — 4096 символов
+  var DEFAULT_COLOR = "#a4ffa9";
+  var COLORS = [
+    ["Красный", "#ff9b9b"], ["Оранжевый", "#ffc999"], ["Жёлтый", "#fff3a0"], ["Лайм", "#d4f59a"],
+    ["Бирюзовый", "#9bf6ff"], ["Синий", "#9ec5ff"], ["Фиолетовый", "#c9b8ff"], ["Розовый", "#ffc2ec"],
+    ["Серый", "#d0d4d9"], ["Коричневый", "#dcc1a0"]
+  ];
+  var MODE_HINT = {
+    remove: "🧹 кликайте по шаблонам, чтобы удалить",
+    edit: "✏️ кликните по шаблону, чтобы изменить",
+    paint: "🎨 выберите цвет и кликайте по шаблонам",
+    swap: "↔ кликните две быстрые кнопки, чтобы поменять их местами"
+  };
+
+  var T = [];
+  var ui = { cols: 0, sort: "name", conflict: "newer", quickHidden: false };
+  var mode = "none";
+  var paintColor; // undefined — цвет не выбран, "" — сброс цвета
+  var swapSel = null;
+  var filter = "all";
+  var items = [];
+  var activeIdx = 0;
+  var booting = false;
+  var storeState = "local";
+  var modalEl = null;
+
+  /* ================= утилиты ================= */
+  function $(id) { return document.getElementById(id); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function norm(s) { return String(s).toLowerCase().replace(/\s+/g, " ").trim(); }
+  function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function fmtDate(ms) {
+    if (!ms) return "";
+    var d = new Date(ms);
+    return pad2(d.getDate()) + "." + pad2(d.getMonth() + 1) + "." + d.getFullYear();
+  }
+  function parseDate(s) {
+    var m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(s || "").trim());
+    return m ? Date.UTC(+m[3], +m[2] - 1, +m[1], 12) : 0;
+  }
+  function h(tag, cls, props) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (props) Object.assign(e, props);
+    for (var i = 3; i < arguments.length; i++) if (arguments[i] != null) e.append(arguments[i]);
+    return e;
+  }
+  var byPos = function (a, b) { return (a.pos - b.pos) || (a.created - b.created); };
+  var byId = function (id) { return T.find(function (t) { return t.id === id; }); };
+  function maxPos() { return T.reduce(function (m, t) { return Math.max(m, t.pos || 0); }, 0); }
+  function validId(id) { return typeof id === "string" && /^[A-Za-z0-9_-]{1,100}$/.test(id); }
+
+  function makeTpl(p) {
+    var now = Date.now();
+    return {
+      id: validId(p.id) ? p.id : uid(),
+      name: String(p.name).trim(),
+      text: String(p.text),
+      tags: Array.isArray(p.tags) ? p.tags.map(String) : [],
+      color: p.color || "",
+      quick: !!p.quick,
+      created: p.created || p.modified || now,
+      modified: p.modified || p.created || now,
+      pos: typeof p.pos === "number" ? p.pos : maxPos() + 1
+    };
+  }
+  function enc(t) { return JSON.stringify([t.name, t.text, t.tags, t.color, t.quick ? 1 : 0, t.created, t.modified, t.pos]); }
+  function dec(id, s) {
+    try {
+      var a = JSON.parse(s);
+      if (!Array.isArray(a) || !a[0] || a[1] == null) return null;
+      return { id: id, name: a[0], text: a[1], tags: a[2] || [], color: a[3] || "", quick: !!a[4], created: a[5] || 0, modified: a[6] || 0, pos: a[7] || 0 };
+    } catch (e) { return null; }
+  }
+  var tooLong = function (t) { return enc(t).length > MAXLEN; };
+
+  /* ================= локальный кеш ================= */
+  function mirrorSave() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, ui: ui, T: T })); } catch (e) { /* ignore */ }
+  }
+  function mirrorLoad() {
+    try {
+      var d = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+      if (d && Array.isArray(d.T)) return d;
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
+  /* ================= облако Telegram (CloudStorage) ================= */
+  function cs(run) {
+    return new Promise(function (res, rej) {
+      var fin = false;
+      var to = setTimeout(function () { if (!fin) { fin = true; rej(new Error("timeout")); } }, 12000);
+      try {
+        run(function (err, r) {
+          if (fin) return;
+          fin = true; clearTimeout(to);
+          if (err) rej(new Error(String(err))); else res(r);
+        });
+      } catch (e) { if (!fin) { fin = true; clearTimeout(to); rej(e); } }
+    });
+  }
+  function csKeys() { return cs(function (cb) { tg.CloudStorage.getKeys(cb); }); }
+  function csGet(keys) { return cs(function (cb) { tg.CloudStorage.getItems(keys, cb); }); }
+  function csSet(k, v) { return cs(function (cb) { tg.CloudStorage.setItem(k, v, cb); }); }
+  function csDel(keys) { return cs(function (cb) { tg.CloudStorage.removeItems(keys, cb); }); }
+
+  var keyOf = function (id) { return "t_" + id; };
+  var wq = Promise.resolve();
+  var cloudDirty = false;
+  var warned = false;
+
+  function setStore(s) {
+    storeState = s;
+    var el = $("store");
+    var map = {
+      cloud: ["☁ в облаке Telegram", "Шаблоны хранятся в облаке вашего аккаунта Telegram и доступны на всех устройствах"],
+      saving: ["☁ сохраняю…", ""],
+      loading: ["☁ загрузка…", ""],
+      fail: ["⚠ только в этом окне", "Облако Telegram недоступно: данные лежат только в локальной памяти приложения. Делайте экспорт (⚙️)"],
+      local: ["💾 локально", "Открыто вне Telegram: данные хранятся в памяти браузера"],
+      old: ["💾 локально", "В этой версии Telegram нет облачного хранилища для мини-приложений — обновите Telegram. Делайте экспорт (⚙️)"]
+    };
+    var m = map[s] || map.local;
+    el.textContent = m[0];
+    el.title = m[1];
+  }
+
+  async function runBatches(writes) {
+    for (var i = 0; i < writes.length; i += 8) {
+      await Promise.all(writes.slice(i, i + 8).map(function (w) { return csSet(w[0], w[1]); }));
+    }
+  }
+  async function fullSync() {
+    var have = (await csKeys()).filter(function (k) { return k.indexOf("t_") === 0; });
+    var want = new Set(T.map(function (t) { return keyOf(t.id); }));
+    var writes = T.map(function (t) { return [keyOf(t.id), enc(t)]; });
+    writes.push(["ui", JSON.stringify(ui)]);
+    await runBatches(writes);
+    var stale = have.filter(function (k) { return !want.has(k); });
+    for (var i = 0; i < stale.length; i += 50) await csDel(stale.slice(i, i + 50));
+  }
+  async function syncOps(upIds, delIds, saveUi) {
+    setStore("saving");
+    try {
+      if (cloudDirty) {
+        await fullSync();
+        cloudDirty = false;
+      } else {
+        var writes = upIds.map(byId).filter(Boolean).map(function (t) { return [keyOf(t.id), enc(t)]; });
+        if (saveUi) writes.push(["ui", JSON.stringify(ui)]);
+        await runBatches(writes);
+        for (var i = 0; i < delIds.length; i += 50) await csDel(delIds.slice(i, i + 50).map(keyOf));
+      }
+      setStore("cloud");
+    } catch (e) {
+      cloudDirty = true;
+      setStore("fail");
+      if (!warned) { warned = true; toast("Не удалось сохранить в облако Telegram. Изменения сохранены локально, повторю при следующем действии"); }
+    }
+  }
+  // Сохранить изменения: локально сразу, в облако — в очереди
+  function persist(upIds, delIds, saveUi) {
+    mirrorSave();
+    if (!hasCloud) return;
+    var u = upIds || [], d = delIds || [];
+    wq = wq.then(function () { return syncOps(u, d, !!saveUi); });
+  }
+  async function loadCloud() {
+    var keys = await csKeys();
+    var tk = keys.filter(function (k) { return k.indexOf("t_") === 0; });
+    var list = [];
+    for (var i = 0; i < tk.length; i += 30) {
+      var part = tk.slice(i, i + 30);
+      var r = (await csGet(part)) || {};
+      part.forEach(function (k) {
+        var t = r[k] ? dec(k.slice(2), r[k]) : null;
+        if (t) list.push(t);
+      });
+    }
+    var cloudUi = null;
+    if (keys.indexOf("ui") >= 0) {
+      var u = await csGet(["ui"]);
+      try { cloudUi = JSON.parse(u.ui); } catch (e) { cloudUi = null; }
+    }
+    return { list: list, cloudUi: cloudUi, initialized: keys.indexOf("ui") >= 0 || list.length > 0 };
+  }
+
+  /* ================= тост и окна ================= */
+  var toastTimer = 0;
+  function hideToast() { clearTimeout(toastTimer); $("toast").hidden = true; }
+  function toast(msg, action) {
+    var el = $("toast");
+    clearTimeout(toastTimer);
+    el.textContent = "";
+    el.append(h("span", "", { textContent: msg }));
+    if (action) {
+      var b = h("button", "tact", { type: "button", textContent: action.label });
+      b.addEventListener("click", function () { action.fn(); hideToast(); });
+      el.append(b);
+    }
+    el.hidden = false;
+    toastTimer = setTimeout(hideToast, action ? 7000 : 2200);
+  }
+
+  function modal(title, body, actions, opts) {
+    if (modalEl) closeModal();
+    opts = opts || {};
+    var overlay = h("div", "overlay");
+    var dlg = h("div", "dlg");
+    dlg.append(h("h3", "", { textContent: title }));
+    dlg.append(body);
+    if (actions && actions.length) {
+      var row = h("div", "drow");
+      if (opts.hint) row.append(h("span", "dhint", { textContent: opts.hint }));
+      actions.forEach(function (a) {
+        var b = h("button", "dbtn" + (a.primary ? " primary" : ""), { type: "button", textContent: a.label });
+        b.addEventListener("click", function () { a.fn(); });
+        row.append(b);
+      });
+      dlg.append(row);
+    }
+    overlay.append(dlg);
+    overlay.addEventListener("mousedown", function (e) { if (e.target === overlay && !opts.sticky) closeModal(); });
+    document.body.append(overlay);
+    modalEl = overlay;
+    return overlay;
+  }
+  function closeModal() {
+    if (modalEl) modalEl.remove();
+    modalEl = null;
+    focusSearch();
+  }
+  function focusSearch() {
+    try { if (window.matchMedia && window.matchMedia("(pointer: fine)").matches) $("q").focus(); } catch (e) { /* ignore */ }
+  }
+
+  function swatches(current, onPick, withReset) {
+    var row = h("div", "sw-row");
+    var defs = (withReset === false ? [] : [["Сбросить цвет", ""]]).concat(COLORS);
+    defs.forEach(function (d) {
+      var s = h("button", "sw" + (d[1] === current ? " on" : ""), { type: "button", title: d[0] });
+      s.style.background = d[1] || DEFAULT_COLOR;
+      if (!d[1]) s.textContent = "∅";
+      s.addEventListener("click", function () {
+        row.querySelectorAll(".sw").forEach(function (x) { x.classList.remove("on"); });
+        s.classList.add("on");
+        onPick(d[1]);
+      });
+      row.append(s);
+    });
+    return row;
+  }
+
+  /* ================= копирование ================= */
+  async function copyText(s) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(s); return true; }
+    } catch (e) { /* пробуем запасной способ */ }
+    try {
+      var ta = h("textarea", "", { value: s });
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+      document.body.append(ta);
+      ta.select();
+      ta.setSelectionRange(0, s.length);
+      var ok = document.execCommand("copy");
+      ta.remove();
+      return !!ok;
+    } catch (e) { return false; }
+  }
+
+  function manualCopy(t) {
+    var ta = h("textarea", "field", { value: t.text, readOnly: true });
+    var body = h("div", "", {});
+    body.append(h("div", "note", { textContent: "Автоматически скопировать не удалось. Текст выделен — нажмите Ctrl+C." }), ta);
+    modal("«" + t.name + "»", body, [{ label: "Закрыть", primary: true, fn: closeModal }]);
+    ta.focus();
+    ta.select();
+  }
+
+  async function doCopy(t, node) {
+    var ok = await copyText(t.text);
+    if (!ok) { manualCopy(t); return; }
+    if (node) {
+      node.classList.add("copied");
+      setTimeout(function () { node.classList.remove("copied"); }, 700);
+    }
+    toast("Скопировано: «" + t.name + "»");
+    focusSearch();
+  }
+
+  /* ================= операции над шаблонами ================= */
+  function notReady() {
+    if (!booting) return false;
+    toast("Идёт синхронизация с облаком — секунду…");
+    return true;
+  }
+  function saveTpl(t) { persist([t.id]); renderAll(); }
+  function removeTpl(id) {
+    if (notReady()) return;
+    var i = T.findIndex(function (t) { return t.id === id; });
+    if (i < 0) return;
+    var t = T.splice(i, 1)[0];
+    persist([], [id]);
+    renderAll();
+    toast("Удалён «" + t.name + "»", {
+      label: "Отменить",
+      fn: function () { T.splice(Math.min(i, T.length), 0, t); persist([t.id]); renderAll(); }
+    });
+  }
+  function swapTpl(a, b) {
+    var x = byId(a), y = byId(b);
+    if (!x || !y) return;
+    var p = x.pos; x.pos = y.pos; y.pos = p;
+    persist([x.id, y.id]);
+    renderAll();
+  }
+  function onTpl(t, fromList, node) {
+    switch (mode) {
+      case "remove": removeTpl(t.id); return;
+      case "edit": openEditor(t); return;
+      case "paint":
+        if (paintColor === undefined) { toast("Сначала выберите цвет"); return; }
+        if (notReady()) return;
+        t.color = paintColor || "";
+        persist([t.id]);
+        renderAll();
+        return;
+      case "swap":
+        if (fromList) { toast("Переставлять можно быстрые кнопки — они сверху"); return; }
+        if (notReady()) return;
+        if (swapSel === null) { swapSel = t.id; renderQuick(); }
+        else if (swapSel === t.id) { swapSel = null; renderQuick(); }
+        else { var a = swapSel; swapSel = null; swapTpl(a, t.id); }
+        return;
+      default:
+        doCopy(t, node);
+    }
+  }
+
+  /* ================= отрисовка ================= */
+  function colsNow() {
+    if (ui.cols >= 3 && ui.cols <= 12) return ui.cols;
+    var w = $("quick").clientWidth || window.innerWidth || 420;
+    return Math.max(4, Math.min(10, Math.floor((w + 4) / 58)));
+  }
+
+  function renderTools() {
+    $("app").dataset.mode = mode;
+    $("bToggle").textContent = ui.quickHidden ? "▸" : "▾";
+    $("bRemove").classList.toggle("on", mode === "remove");
+    $("bRemove").classList.toggle("danger", mode === "remove");
+    $("bEdit").classList.toggle("on", mode === "edit");
+    $("bSwap").classList.toggle("on", mode === "swap");
+    $("bPaint").classList.toggle("on", mode === "paint");
+    var mb = $("modebar");
+    mb.textContent = "";
+    if (mode === "none") { mb.hidden = true; return; }
+    mb.hidden = false;
+    mb.append(h("span", "", { textContent: MODE_HINT[mode] }));
+    if (mode === "paint") mb.append(swatches(paintColor, function (c) { paintColor = c; }));
+    var done = h("button", "done", { type: "button", textContent: "Готово ✕" });
+    done.addEventListener("click", function () { setMode("none"); });
+    mb.append(done);
+  }
+
+  function renderQuick() {
+    var box = $("quick");
+    box.hidden = !!ui.quickHidden;
+    box.style.setProperty("--cols", String(colsNow()));
+    box.textContent = "";
+    var list = T.filter(function (t) { return t.quick; }).sort(byPos);
+    list.forEach(function (t) {
+      var b = h("button", "qb" + (mode === "swap" && swapSel === t.id ? " sel" : ""), { type: "button", title: t.name + "\n\n" + t.text.slice(0, 400) });
+      b.append(h("span", "", { textContent: t.name }));
+      if (t.color) b.style.background = t.color;
+      b.addEventListener("click", function () { onTpl(t, false, b); });
+      box.append(b);
+    });
+    if (!list.length) box.append(h("div", "qempty", { textContent: "Быстрых кнопок пока нет — закрепите 📌 шаблон из списка ниже или добавьте ➕" }));
+  }
+
+  function sortList(list) {
+    var l = list.slice();
+    if (ui.sort === "name") l.sort(function (a, b) { return a.name.localeCompare(b.name, "ru"); });
+    else if (ui.sort === "recent") l.sort(function (a, b) { return b.modified - a.modified; });
+    else l.sort(byPos);
+    return l;
+  }
+  function getFiltered(tokens) {
+    var base = T.filter(function (t) {
+      if (filter === "quick") return t.quick;
+      if (filter.indexOf("tag:") === 0) return t.tags.indexOf(filter.slice(4)) >= 0;
+      return true;
+    });
+    if (!tokens.length) return sortList(base).map(function (t) { return { t: t, score: 0 }; });
+    var out = [];
+    base.forEach(function (t) {
+      var name = norm(t.name), tags = norm(t.tags.join(" ")), text = norm(t.text);
+      var score = 0, ok = true;
+      for (var i = 0; i < tokens.length; i++) {
+        var k = tokens[i];
+        var s = name.indexOf(k) === 0 ? 4 : name.indexOf(k) >= 0 ? 3 : tags.indexOf(k) >= 0 ? 2 : text.indexOf(k) >= 0 ? 1 : 0;
+        if (!s) { ok = false; break; }
+        score += s;
+      }
+      if (ok) out.push({ t: t, score: score });
+    });
+    out.sort(function (a, b) { return (b.score - a.score) || a.t.name.localeCompare(b.t.name, "ru"); });
+    return out;
+  }
+  function highlight(node, text, tokens) {
+    if (!tokens.length) { node.textContent = text; return; }
+    var re = new RegExp("(" + tokens.map(escRe).join("|") + ")", "gi");
+    text.split(re).forEach(function (part, i) {
+      if (!part) return;
+      if (i % 2) node.append(h("mark", "", { textContent: part }));
+      else node.append(document.createTextNode(part));
+    });
+  }
+  function previewText(text, tokens) {
+    var flat = text.replace(/\s+/g, " ").trim();
+    if (!tokens.length) return flat.slice(0, 220);
+    var low = flat.toLowerCase(), idx = -1;
+    tokens.forEach(function (k) { var i = low.indexOf(k); if (i >= 0 && (idx < 0 || i < idx)) idx = i; });
+    return idx < 90 ? flat.slice(0, 220) : "…" + flat.slice(idx - 40, idx + 180);
+  }
+
+  function itemEl(t, tokens, i) {
+    var row = h("div", "item" + (i === activeIdx ? " active" : ""));
+    if (t.color) row.style.setProperty("--c", t.color);
+    var main = h("div", "im");
+    var title = h("div", "it");
+    highlight(title, t.name, tokens);
+    if (t.tags.length) title.append(h("span", "tag", { textContent: t.tags.join(", ") }));
+    var prev = h("div", "ip");
+    highlight(prev, previewText(t.text, tokens), tokens);
+    main.append(title, prev);
+    var acts = h("div", "ia");
+    function act(icon, tip, on, fn) {
+      var a = h("button", "act" + (on ? " on" : ""), { type: "button", textContent: icon, title: tip });
+      a.addEventListener("click", function (e) { e.stopPropagation(); fn(); });
+      return a;
+    }
+    acts.append(
+      act("📌", t.quick ? "Убрать из быстрых кнопок" : "Закрепить в быстрых кнопках", t.quick, function () {
+        if (notReady()) return;
+        t.quick = !t.quick; persist([t.id]); renderAll();
+      }),
+      act("✏️", "Редактировать", false, function () { openEditor(t); }),
+      act("🗑", "Удалить", false, function () { removeTpl(t.id); })
+    );
+    row.append(main, acts);
+    row.addEventListener("click", function () { onTpl(t, true, row); });
+    return row;
+  }
+
+  function renderList() {
+    var chips = $("chips"), list = $("list"), q = $("q");
+    $("qx").hidden = !q.value;
+    var tagList = Array.from(new Set(T.reduce(function (a, t) { return a.concat(t.tags); }, []))).sort(function (a, b) { return a.localeCompare(b, "ru"); });
+    var defs = [["all", "Все"], ["quick", "📌 Быстрые"]].concat(tagList.map(function (g) { return ["tag:" + g, g]; }));
+    if (!defs.some(function (d) { return d[0] === filter; })) filter = "all";
+    chips.textContent = "";
+    defs.forEach(function (d) {
+      var c = h("button", "chip" + (filter === d[0] ? " on" : ""), { type: "button", textContent: d[1] });
+      c.addEventListener("click", function () { filter = d[0]; activeIdx = 0; renderList(); focusSearch(); });
+      chips.append(c);
+    });
+    var tokens = norm(q.value).split(" ").filter(Boolean);
+    var found = getFiltered(tokens);
+    items = found;
+    activeIdx = Math.min(activeIdx, Math.max(0, found.length - 1));
+    var keep = list.scrollTop;
+    list.textContent = "";
+    found.forEach(function (it, i) { list.append(itemEl(it.t, tokens, i)); });
+    if (!found.length) {
+      list.append(h("div", "none", { textContent: T.length ? "Ничего не найдено" : "Шаблонов пока нет. Откройте ⚙️ → «Импорт», чтобы загрузить свои шаблоны, или добавьте ➕" }));
+    }
+    list.scrollTop = keep;
+    $("foot").textContent = "Показано " + found.length + " из " + T.length + " · клик — копировать · ↑↓ выбрать · Enter копировать";
+  }
+
+  function renderAll() { renderTools(); renderQuick(); renderList(); }
+
+  function setMode(m, color) {
+    mode = m;
+    paintColor = m === "paint" ? color : undefined;
+    swapSel = null;
+    renderAll();
+  }
+  function toggleMode(m) { setMode(mode === m ? "none" : m); }
+
+  function moveActive(d) {
+    if (!items.length) return;
+    var kids = $("list").children;
+    if (kids[activeIdx]) kids[activeIdx].classList.remove("active");
+    activeIdx = (activeIdx + d + items.length) % items.length;
+    var cur = kids[activeIdx];
+    if (cur) { cur.classList.add("active"); cur.scrollIntoView({ block: "nearest" }); }
+  }
+
+  /* ================= редактор ================= */
+  function openEditor(t, opts) {
+    if (notReady()) return;
+    var isNew = !t;
+    var color = t ? t.color : "";
+    var name = h("input", "field", { type: "text", placeholder: "Название (его видно на кнопке)", value: t ? t.name : "" });
+    var text = h("textarea", "field", { placeholder: "Текст шаблона", value: t ? t.text : "" });
+    var tags = h("input", "field", { type: "text", placeholder: "Теги через запятую (необязательно)", value: t ? t.tags.join(", ") : "" });
+    var quick = h("input", "", { type: "checkbox", checked: t ? t.quick : !opts || opts.quick !== false });
+    var ql = h("label", "check"); ql.append(quick, document.createTextNode(" Быстрая кнопка"));
+    var sw = swatches(color, function (c) { color = c; });
+    var body = h("div", "", {});
+    body.style.cssText = "display:flex;flex-direction:column;gap:10px";
+    body.append(name, text, tags, ql, sw);
+    function save() {
+      var n = name.value.trim(), tx = text.value.trim();
+      name.classList.toggle("bad", !n);
+      text.classList.toggle("bad", !tx);
+      if (!n) { name.focus(); return; }
+      if (!tx) { text.focus(); return; }
+      var tg2 = tags.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+      if (isNew) {
+        var nt = makeTpl({ name: n, text: tx, tags: tg2, color: color, quick: quick.checked });
+        if (tooLong(nt)) { toast("Слишком длинный текст — сократите или разбейте на два шаблона"); return; }
+        T.push(nt);
+        closeModal();
+        saveTpl(nt);
+      } else {
+        var cand = Object.assign({}, t, { name: n, text: tx, tags: tg2, color: color, quick: quick.checked });
+        if (tooLong(cand)) { toast("Слишком длинный текст — сократите или разбейте на два шаблона"); return; }
+        var changed = n !== t.name || tx !== t.text || tg2.join() !== t.tags.join();
+        Object.assign(t, cand);
+        if (changed) t.modified = Date.now();
+        closeModal();
+        saveTpl(t);
+      }
+    }
+    var ov = modal(isNew ? "Новый шаблон" : "Редактирование шаблона", body, [
+      { label: "Отмена", fn: closeModal },
+      { label: "Сохранить", primary: true, fn: save }
+    ], { hint: "Ctrl+Enter — сохранить · Esc — отмена" });
+    ov.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); }
+    });
+    (isNew ? name : text).focus();
+  }
+
+  /* ================= импорт / экспорт ================= */
+  function parseCSV(text) {
+    if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+    var rows = [], row = [], f = "", q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; }
+        else f += c;
+      } else if (c === '"') q = true;
+      else if (c === ",") { row.push(f); f = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(f); f = ""; rows.push(row); row = [];
+      } else f += c;
+    }
+    if (f !== "" || row.length) { row.push(f); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (x) { return x !== ""; }); });
+  }
+
+  function toCSV() {
+    var q = function (s) { return '"' + String(s).replace(/"/g, '""') + '"'; };
+    var lines = ["Title,Tags,Prompt Text,Is Favorite,Created Date,Modified Date"];
+    T.slice().sort(byPos).forEach(function (t) {
+      lines.push([q(t.name), q(t.tags.join(",")), q(t.text), t.quick ? "Yes" : "No", fmtDate(t.created), fmtDate(t.modified)].join(","));
+    });
+    return lines.join("\n") + "\n";
+  }
+  function toJSONExport() {
+    return JSON.stringify({ app: "mbss-templates", version: 2, exported: new Date().toISOString(), templates: T.slice().sort(byPos) }, null, 2);
+  }
+
+  function parseImport(text) {
+    var trimmed = text.replace(/^﻿/, "").trim();
+    if (!trimmed) throw new Error("файл пустой");
+    if (trimmed[0] === "{" || trimmed[0] === "[") {
+      var data = JSON.parse(trimmed);
+      var arr = Array.isArray(data) ? data : data.templates;
+      if (!Array.isArray(arr)) throw new Error("в JSON нет списка шаблонов");
+      return arr.filter(function (x) { return x && x.name && x.text; }).map(function (x) {
+        return {
+          id: x.id, name: String(x.name), text: String(x.text), tags: Array.isArray(x.tags) ? x.tags : [],
+          color: x.color || "", quick: !!x.quick, created: x.created || 0, modified: x.modified || 0, full: true
+        };
+      });
+    }
+    var rows = parseCSV(text);
+    var head = rows[0].map(function (x) { return x.trim().toLowerCase(); });
+    var ix = function (n) { return head.indexOf(n); };
+    var iT = ix("title"), iG = ix("tags"), iP = ix("prompt text"), iF = ix("is favorite"), iC = ix("created date"), iM = ix("modified date");
+    if (iT < 0 || iP < 0) throw new Error("это не экспорт PromptBox: нет колонок Title и Prompt Text");
+    var out = [];
+    rows.slice(1).forEach(function (r) {
+      var name = (r[iT] || "").trim();
+      var txt = (r[iP] || "").replace(/\r\n?/g, "\n").trim();
+      if (!name || !txt) return;
+      out.push({
+        name: name, text: txt,
+        tags: iG >= 0 ? (r[iG] || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean) : [],
+        quick: iF >= 0 && /^(yes|true|1|да)$/i.test((r[iF] || "").trim()),
+        created: iC >= 0 ? parseDate(r[iC]) : 0,
+        modified: iM >= 0 ? parseDate(r[iM]) : 0
+      });
+    });
+    return out;
+  }
+
+  function mergeItems(list, conflict) {
+    var r = { added: 0, updated: 0, same: 0, kept: 0, skipped: 0, ids: [] };
+    var ids = new Map(T.map(function (t) { return [t.id, t]; }));
+    var names = new Map();
+    T.forEach(function (t) { var k = norm(t.name); if (!names.has(k)) names.set(k, t); });
+    list.forEach(function (it) {
+      var cur = (it.id && ids.get(it.id)) || names.get(norm(it.name));
+      if (!cur) {
+        var t = makeTpl(it);
+        if (tooLong(t)) { r.skipped++; return; }
+        T.push(t); ids.set(t.id, t); names.set(norm(t.name), t);
+        r.added++; r.ids.push(t.id);
+        return;
+      }
+      if (cur.text === it.text && norm(cur.name) === norm(it.name)) {
+        if (it.full && conflict !== "local") {
+          var ch = cur.color !== (it.color || "") || cur.quick !== !!it.quick || cur.tags.join() !== it.tags.join();
+          cur.color = it.color || ""; cur.quick = !!it.quick; cur.tags = it.tags;
+          if (ch) r.ids.push(cur.id);
+        }
+        r.same++;
+        return;
+      }
+      var take = conflict === "file" || (conflict === "newer" && (it.modified || 0) > (cur.modified || 0));
+      if (!take) { r.kept++; return; }
+      var cand = Object.assign({}, cur, { name: it.name, text: it.text, tags: it.tags, modified: it.modified || Date.now() });
+      if (it.full) { cand.color = it.color || ""; cand.quick = !!it.quick; }
+      if (tooLong(cand)) { r.skipped++; return; }
+      Object.assign(cur, cand);
+      r.updated++; r.ids.push(cur.id);
+    });
+    return r;
+  }
+
+  function handleImport(text) {
+    if (notReady()) return false;
+    var list;
+    try { list = parseImport(text); } catch (e) { toast("Импорт не удался: " + e.message); return false; }
+    var r = mergeItems(list, ui.conflict);
+    persist(r.ids);
+    renderAll();
+    toast("Импорт: добавлено " + r.added + ", обновлено " + r.updated + ", без изменений " + r.same +
+      (r.kept ? ", оставлено моих " + r.kept : "") + (r.skipped ? ", слишком длинных пропущено " + r.skipped : ""));
+    return true;
+  }
+
+  function download(name, text, mime) {
+    try {
+      var url = URL.createObjectURL(new Blob([text], { type: mime + ";charset=utf-8" }));
+      var a = h("a", "", { href: url, download: name });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      toast("Если файл не появился — воспользуйтесь кнопкой «Копировать» рядом");
+    } catch (e) { toast("Скачать не удалось — воспользуйтесь кнопкой «Копировать»"); }
+  }
+  async function copyExport(text, what) {
+    var ok = await copyText(text);
+    toast(ok ? what + " скопирован. Вставьте в Блокнот и сохраните (UTF-8)" : "Не удалось скопировать в буфер");
+  }
+
+  function pickFile() {
+    var inp = h("input", "", { type: "file", accept: ".csv,.json,.txt,text/csv,application/json,text/plain" });
+    inp.style.display = "none";
+    inp.addEventListener("change", async function () {
+      var f = inp.files && inp.files[0];
+      inp.remove();
+      if (!f) return;
+      try {
+        var txt = await f.text();
+        if (handleImport(txt)) closeModal();
+      } catch (e) { toast("Не удалось прочитать файл: " + e.message); }
+    });
+    document.body.append(inp);
+    inp.click();
+  }
+
+  function openPasteImport() {
+    var ta = h("textarea", "field", { placeholder: "Вставьте сюда содержимое CSV или JSON (Ctrl+V)" });
+    ta.style.minHeight = "200px";
+    var body = h("div", "", {});
+    body.style.cssText = "display:flex;flex-direction:column;gap:8px";
+    body.append(h("div", "note", { textContent: "Откройте файл templates.csv в Блокноте, выделите всё (Ctrl+A), скопируйте (Ctrl+C) и вставьте сюда." }), ta);
+    modal("Импорт из вставленного текста", body, [
+      { label: "Отмена", fn: closeModal },
+      { label: "Импортировать", primary: true, fn: function () { if (handleImport(ta.value)) closeModal(); } }
+    ]);
+    ta.focus();
+  }
+
+  function openSettings() {
+    var body = h("div", "", {});
+    body.style.cssText = "display:flex;flex-direction:column;gap:10px";
+    function sel(options, value, onChange) {
+      var s = h("select");
+      options.forEach(function (o) { s.append(h("option", "", { value: String(o[0]), textContent: o[1], selected: String(o[0]) === String(value) })); });
+      s.addEventListener("change", function () { onChange(s.value); });
+      return s;
+    }
+    function row(label, ctrl) { var r = h("div", "srow"); r.append(h("span", "", { textContent: label }), ctrl); return r; }
+    function btn(label, fn) { var b = h("button", "sbtn", { type: "button", textContent: label }); b.addEventListener("click", fn); return b; }
+    var colOpts = [[0, "Авто (по ширине окна)"]];
+    for (var c = 4; c <= 10; c++) colOpts.push([c, String(c)]);
+    body.append(
+      row("Быстрых кнопок в ряду", sel(colOpts, ui.cols || 0, function (v) { ui.cols = +v; persist([], [], true); renderQuick(); })),
+      row("Порядок в списке без запроса", sel([["name", "По названию"], ["recent", "Недавно изменённые"], ["manual", "Как добавлены"]], ui.sort, function (v) { ui.sort = v; persist([], [], true); renderList(); })),
+      row("Импорт: если шаблон уже есть", sel([["newer", "Брать более новый"], ["file", "Всегда из файла"], ["local", "Оставлять мой"]], ui.conflict, function (v) { ui.conflict = v; persist([], [], true); }))
+    );
+    body.append(h("div", "sep"));
+    body.append(h("div", "note", { textContent: "Импорт (CSV из PromptBox или JSON из скрипта) добавляет новые шаблоны и обновляет существующие по названию. «Is Favorite = Yes» в CSV — быстрая кнопка." }));
+    var g1 = h("div", "sgrid");
+    g1.append(btn("⬆ Импорт из файла", pickFile), btn("📋 Импорт: вставить текст", openPasteImport));
+    body.append(g1);
+    var stamp = new Date().toISOString().slice(0, 10);
+    var g2 = h("div", "sgrid");
+    g2.append(
+      btn("⬇ Экспорт CSV — файл", function () { download("prompt-box-export-" + stamp + ".csv", toCSV(), "text/csv"); }),
+      btn("📋 Экспорт CSV — копировать", function () { copyExport(toCSV(), "CSV"); }),
+      btn("⬇ Экспорт JSON — файл", function () { download("mbss-templates-" + stamp + ".json", toJSONExport(), "application/json"); }),
+      btn("📋 Экспорт JSON — копировать", function () { copyExport(toJSONExport(), "JSON"); })
+    );
+    body.append(g2);
+    body.append(h("div", "note", { textContent: "JSON сохраняет всё: цвета, быстрые кнопки, порядок. CSV совместим с PromptBox. Делайте экспорт время от времени как резервную копию." }));
+    modal("Настройки", body, [{ label: "Закрыть", primary: true, fn: closeModal }]);
+  }
+
+  /* ================= события ================= */
+  $("bToggle").addEventListener("click", function () { ui.quickHidden = !ui.quickHidden; persist([], [], true); renderTools(); renderQuick(); });
+  $("bAdd").addEventListener("click", function () { openEditor(null, { quick: true }); });
+  $("bRemove").addEventListener("click", function () { toggleMode("remove"); });
+  $("bEdit").addEventListener("click", function () { toggleMode("edit"); });
+  $("bSwap").addEventListener("click", function () { toggleMode("swap"); });
+  $("bPaint").addEventListener("click", function () { toggleMode("paint"); });
+  $("bSet").addEventListener("click", openSettings);
+  $("qx").addEventListener("click", function () { $("q").value = ""; activeIdx = 0; renderList(); $("q").focus(); });
+  $("q").addEventListener("input", function () { activeIdx = 0; $("list").scrollTop = 0; renderList(); });
+  $("q").addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); moveActive(1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); moveActive(-1); }
+    else if (e.key === "Enter") {
+      e.preventDefault();
+      var it = items[activeIdx];
+      if (it) onTpl(it.t, true, $("list").children[activeIdx]);
+    }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (modalEl) { closeModal(); return; }
+    if (mode !== "none") { setMode("none"); return; }
+    if ($("q").value) { $("q").value = ""; activeIdx = 0; renderList(); }
+  });
+  var rzT = 0;
+  window.addEventListener("resize", function () { clearTimeout(rzT); rzT = setTimeout(renderQuick, 80); });
+  window.addEventListener("focus", function () { if (!modalEl) focusSearch(); });
+  try { if (tg && tg.onEvent) tg.onEvent("viewportChanged", function () { renderQuick(); }); } catch (e) { /* ignore */ }
+
+  /* ================= запуск ================= */
+  async function boot() {
+    var m = mirrorLoad();
+    if (m) { T = m.T.map(function (t) { return makeTpl(t); }); Object.assign(ui, m.ui || {}); }
+    T.sort(byPos);
+    renderAll();
+    focusSearch();
+    if (!hasCloud) { setStore(inTelegram ? "old" : "local"); return; }
+    booting = true;
+    setStore("loading");
+    try {
+      var c = await loadCloud();
+      if (c.initialized) {
+        T = c.list.map(function (t) { return makeTpl(t); }).sort(byPos);
+        if (c.cloudUi) Object.assign(ui, c.cloudUi);
+        mirrorSave();
+        setStore("cloud");
+      } else if (T.length) {
+        await fullSync();   // первое подключение облака: переносим локальные данные
+        setStore("cloud");
+      } else {
+        await csSet("ui", JSON.stringify(ui));
+        setStore("cloud");
+      }
+    } catch (e) {
+      hasCloud = false;     // облако недоступно в этом сеансе — работаем локально
+      setStore("fail");
+      toast("Облако Telegram не ответило — работаю локально. Делайте экспорт (⚙️)");
+    }
+    booting = false;
+    renderAll();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
